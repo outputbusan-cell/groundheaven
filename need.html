@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>필요한 것 체크 | 낙원동산</title>
+<meta name="description" content="어떤 행사든 먼저 받아요. 통역 부스, 인터콤, 렌탈 비품까지 체크하면 견적 문의 목록이 만들어져요.">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;family=Noto+Serif+KR:wght@400&amp;display=swap">
+<style>
+:root{--a:#C8F52B;--k:#0B0B0B;--p:#F7F7F4;--g:#9A9A95;--h:rgba(247,247,244,.14)}
+:root[data-theme="light"],:root[data-theme="dark"]{--k:#0B0B0B}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--k:#0B0B0B}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--k);color:var(--p);font-family:'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+a{color:inherit}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 16px;min-height:56px;background:rgba(11,11,11,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--h)}
+.logo{display:inline-flex;align-items:center;gap:8px;min-height:48px;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.035em}
+.logo i{position:relative;width:16px;height:16px;border-radius:50%;background:var(--p)}.logo i::after{content:"";position:absolute;right:-4px;top:-3px;width:11px;height:11px;border-radius:50%;background:var(--a)}
+.top a.r{min-height:48px;display:inline-flex;align-items:center;font-size:14px;font-weight:700;text-decoration:none}
+main{max-width:860px;margin:0 auto;padding:0 16px}
+.hd{padding:36px 0 8px}
+.k{margin:0;font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.16em;color:var(--a)}
+h1{margin:12px 0 10px;font:400 clamp(30px,7vw,48px)/1.2 'Noto Serif KR',serif;letter-spacing:-.03em}
+.hd p{margin:0;font-size:15px;line-height:1.7;color:#CFCFCA}
+h2{margin:40px 0 14px;font-size:18px;letter-spacing:-.03em;display:flex;align-items:baseline;gap:10px}
+h2 span{font:500 11px ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--g)}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.types button{min-height:56px;padding:10px 14px;border:1px solid var(--h);background:transparent;text-align:left;font-weight:700;font-size:15px;letter-spacing:-.02em;cursor:pointer}
+.types button[aria-pressed="true"]{border-color:var(--a);background:var(--a);color:var(--k)}
+.grp{margin:22px 0 0}
+.grp h3{margin:0 0 6px;font-size:13px;font-weight:700;color:var(--g);letter-spacing:.02em}
+.it{display:flex;align-items:center;gap:14px;min-height:60px;padding:8px 2px;border-top:1px solid var(--h);cursor:pointer}
+.it:last-child{border-bottom:1px solid var(--h)}
+.it input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:0 0 auto;width:26px;height:26px;border:1.5px solid rgba(247,247,244,.5);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.box::after{content:"";width:10px;height:6px;border-left:2.5px solid var(--k);border-bottom:2.5px solid var(--k);transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.it input:checked+.box{background:var(--a);border-color:var(--a)}.it input:checked+.box::after{opacity:1}
+.it input:focus-visible+.box{outline:2px solid var(--a);outline-offset:3px}
+.it b{display:block;font-size:16px;letter-spacing:-.02em}
+.it small{display:block;margin-top:2px;font-size:13px;color:var(--g);line-height:1.45}
+.it .pr{margin-left:auto;flex:0 0 auto;font-size:12px;color:var(--g);text-align:right}
+.it .pr.q{color:#E8C66A}
+textarea,select{width:100%;min-height:52px;padding:12px 14px;border:1px solid var(--h);background:rgba(247,247,244,.04);color:var(--p);font:inherit;font-size:16px;border-radius:0}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:block;font-size:13px;color:var(--g);margin:0 0 6px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#0B0B0B;border-top:1px solid var(--h)}
+.dock .in{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.dock .sum{font-size:13px;color:var(--g);min-height:18px}
+.dock .sum b{color:var(--p)}
+.btns{display:flex;gap:8px}
+.main{flex:1 1 auto;min-height:56px;display:flex;align-items:center;justify-content:center;border:0;background:var(--a);color:var(--k);font-weight:900;font-size:17px;letter-spacing:-.03em;cursor:pointer;text-decoration:none}
+.sub3d{flex:0 0 auto;min-height:56px;padding:0 16px;display:flex;align-items:center;border:1px solid rgba(247,247,244,.35);font-weight:700;font-size:14px;text-decoration:none}
+.note{margin:34px 0 0;font-size:13px;line-height:1.7;color:var(--g)}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);z-index:7;padding:12px 16px;background:var(--p);color:var(--k);font-size:14px;font-weight:700;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="index.html"><i aria-hidden="true"></i>낙원동산</a><a class="r" href="room.html">3D로 무대 만들기 →</a></header>
+<main>
+<section class="hd">
+<p class="k">CHECK · 어떤 행사든</p>
+<h1>필요한 것만 체크하세요.<br>나머지는 우리가 맞춰요.</h1>
+<p>행사 종류를 고르면 자주 쓰는 품목이 먼저 체크돼요. 의자·테이블은 인원수 세트로 고르면 낙원동산이 대신 구해 드려요.</p>
+</section>
+
+<h2><span>01</span>어떤 행사인가요?</h2>
+<div class="types" role="group" aria-label="행사 종류">
+<button type="button" data-t="corp" aria-pressed="false">기업 행사 · 컨퍼런스</button>
+<button type="button" data-t="party" aria-pressed="false">송년회 · 파티</button>
+<button type="button" data-t="wedding" aria-pressed="false">결혼식</button>
+<button type="button" data-t="popup" aria-pressed="false">팝업 · 브랜드 행사</button>
+<button type="button" data-t="fest" aria-pressed="false">공연 · 페스티벌</button>
+<button type="button" data-t="open" aria-pressed="false">오픈식 · 개업식</button>
+<button type="button" data-t="ground" aria-pressed="false">기공식 · 착공식 · 준공식</button>
+<button type="button" data-t="award" aria-pressed="false">시상식</button>
+<button type="button" data-t="seminar" aria-pressed="false">세미나 · 설명회</button>
+<button type="button" data-t="sports" aria-pressed="false">체육대회</button>
+<button type="button" data-t="dol" aria-pressed="false">돌잔치</button>
+<button type="button" data-t="flea" aria-pressed="false">플리마켓</button>
+<button type="button" data-t="etc" aria-pressed="false">그 밖의 행사</button>
+</div>
+
+<h2><span>02</span>필요한 것</h2>
+<p class="note" style="margin-top:-4px">가격은 모두 견적 문의예요. 체크만 하면 저희가 맞춰 드려요.</p>
+<div id="list"></div>
+
+<h2><span>03</span>날짜와 인원</h2>
+<div class="row">
+<div><label class="f" for="when">날짜</label><select id="when"><option value="">아직 몰라요</option><option>12월</option><option>1월</option><option>2월</option><option>3월 이후</option></select></div>
+<div><label class="f" for="ppl">인원</label><select id="ppl"><option value="">아직 몰라요</option><option>30명 이하</option><option>30~100명</option><option>100~300명</option><option>300명 이상</option></select></div>
+</div>
+<label class="f" for="etc" style="margin-top:14px">그 밖에 필요한 것 (없으면 비워 두세요)</label>
+<textarea id="etc" placeholder="예: 포토월, 동시통역 수신기 50대"></textarea>
+
+<p class="note">보내기 전에는 아무것도 전송되지 않아요.</p>
+</main>
+
+<div class="dock"><div class="in">
+<div class="sum" id="sum" aria-live="polite">체크한 품목이 여기에 모여요.</div>
+<div class="btns"><a class="sub3d" id="to3d" href="room.html">3D에 놓아 보기</a><button class="main" id="send" type="button">이 목록으로 견적 문의</button></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  var G = [
+    { h: '음향', items: [
+      { id: 'snd', n: '행사 음향', d: '메인 스피커 · 믹서 · 엔지니어', k: 'large' },
+      { id: 'mic', n: '무선 마이크', d: '진행 · 축사 · 발표' },
+      { id: 'conf', n: '회의용 마이크', d: '좌석마다 놓는 토론용 마이크', k: 'conf' },
+      { id: 'band', n: '공연 백라인', d: '밴드 · 보컬 공연', k: 'band' },
+      { id: 'dj', n: 'DJ 부스', d: '턴테이블 · 믹서', k: 'dj' } ] },
+    { h: '통역 · 운영', items: [
+      { id: 'interp', n: '통역 부스', d: '동시통역사가 들어가는 방음 부스', k: 'interp', q: 1 },
+      { id: 'icom', n: '인터콤', d: '스태프끼리 쓰는 무선 헤드셋', k: 'intercom', q: 1 },
+      { id: 'tech', n: '현장 테크니션', d: '설치 · 진행 · 철수', k: 'tech' } ] },
+    { h: '조명 · 영상', items: [
+      { id: 'light', n: '무대 조명', d: '무빙 · 워시 · 스포트', k: 'light' },
+      { id: 'led', n: 'LED 화면', d: '무대 뒤 큰 화면', k: 'led' },
+      { id: 'proj', n: '빔프로젝터', d: '4,000~20,000안시', k: 'projector' },
+      { id: 'map', n: '프로젝션 매핑', d: '벽 · 건물에 영상 입히기', k: 'mapop' },
+      { id: 'laser', n: '레이저 · 헤이즈', d: '파티 · 공연 연출', k: 'laser' } ] },
+    { h: '무대', items: [
+      { id: 'stage', n: '무대 · 트러스', d: '단상부터 대형 트러스까지', k: 'fest' },
+      { id: 'car', n: '무대차량', d: '야외 이동형 무대', k: 'car' } ] },
+    { h: '전기 · 발전기', items: [
+      { id: 'gen7', n: '7kW 발전기', d: '30대 · 전기 없는 야외 · 섬', k: 'gen' },
+      { id: 'gen8', n: '8kW 발전기', d: '큰 음향 · 조명용', k: 'gen' },
+      { id: 'gen4', n: '4kW 발전기', d: '작은 부스 · 푸드트럭용', k: 'gen' } ] },
+    { h: '회의 · 사무기기', items: [
+      { id: 'semi', n: '세미나 음향세트', d: '스피커 · 콘솔 · 무선 마이크' },
+      { id: 'tv', n: 'TV · 스탠바이미', d: '27~85인치' },
+      { id: 'pc', n: '노트북 · 태블릿 · 복합기', d: '발표 · 접수용' },
+      { id: 'podium', n: '단상', d: '나무 · 아크릴', k: 'podium' } ] },
+    { h: '가구 · 전시', items: [
+      { id: 'sofa', n: '소파 · 라운지', d: '소파 · 빈백 · 장의자', k: 'chairs' },
+      { id: 'set', n: '스탠딩 · 하이 테이블', d: '칵테일 · 리셉션', k: 'standt' },
+      { id: 'show', n: '전시테이블 · 쇼케이스', d: '부스 · 팝업 진열' },
+      { id: 'banner', n: '배너 · 거치대', d: 'X배너 · POP · 이젤' },
+      { id: 'cool', n: '냉장고 · 음료 쇼케이스', d: '케이터링 · 팝업' },
+      { id: 'deco', n: '꽃 · 장식', d: '센터피스 · 플랜트 · 벚꽃나무' },
+      { id: 'cut', n: '커팅식 세트', d: '가위 · 리본 · 장갑 · 쟁반', k: 'ribbon' } ] },
+    { h: '행사 세팅', items: [
+            { id: 'shovel', n: '시삽 세트', d: '삽 · 모래판 · 장갑', k: 'shovel' },
+      { id: 'award', n: '시상대 · 트로피', d: '시상식 · 체육대회', k: 'award' },
+      { id: 'carpet', n: '레드카펫', d: '입장 · 시상식', k: 'carpet' },
+      { id: 'recep', n: '접수 데스크', d: '명찰 · 방명록', k: 'recep' },
+      { id: 'wreath', n: '축하 화환', d: '개업 · 준공', k: 'wreath', q: 1 },
+      { id: 'arch', n: '풍선 아치', d: '입구 · 포토존', k: 'arch', q: 1 },
+      { id: 'dol', n: '돌상 세트', d: '돌잡이 · 배경', k: 'dol', q: 1 },
+      { id: 'market', n: '마켓 부스', d: '플리마켓 · 3×3 캐노피', k: 'market', q: 1 },
+      { id: 'track', n: '운동장 라인 · 체육 용품', d: '줄다리기 · 깃발 · 콘', k: 'track', q: 1 } ] },
+    { h: '포토부스', items: [
+      { id: 'booth', n: '포토부스', d: '박스형 · 커튼형 · 네컷', k: 'booth', q: 1 },
+      { id: 'mini', n: '미니 네컷 · 키링', d: '촬영 사진을 키링으로', k: 'booth', q: 1 },
+      { id: 'print', n: '스마트폰 사진 현장 인화', d: '내 폰 사진 바로 출력', k: 'booth', q: 1 },
+      { id: 'frame', n: '행사 전용 프레임', d: '로고 · 이름 넣은 디자인', k: 'booth', q: 1 },
+      { id: 'pwall', n: '포토월', d: '로고 배경 · 스탠드', k: 'pwall', q: 1 } ] },
+    { h: '의자 · 테이블 세트 · 대신 구해 드려요', items: [
+      { id: 's30', n: '30명 세트', d: '8인 원탁 4 · 의자 32 · 테이블보 · 의자 커버', k: 'tset30' },
+      { id: 's50', n: '50명 세트', d: '10인 원탁 5 · 의자 50 · 테이블보 · 의자 커버', k: 'tset50' },
+      { id: 's100', n: '100명 세트', d: '10인 원탁 10 · 의자 100 · 테이블보 · 의자 커버', k: 'tset100' },
+      { id: 's200', n: '200명 세트', d: '10인 원탁 20 · 의자 200 · 테이블보 · 의자 커버', k: 'tset200' },
+      { id: 'srow', n: '객석형 · 강의식', d: '인원에 맞춰 의자 줄 · 책상 배치', k: 'rows' } ] },
+    { h: '의자 · 대신 구해 드려요', items: [
+      { id: 'c_fold', n: '접의자', d: '일자 · 곡선 접의자', k: 'chairs' },
+      { id: 'c_steel', n: '철제 의자', d: '행사 · 설명회', k: 'chairs' },
+      { id: 'c_cush', n: '쿠션 의자', d: '식탁용 · 오래 앉는 행사', k: 'chairs' },
+      { id: 'c_plas', n: '플라스틱 의자', d: '팔걸이 · 흰색 팔걸이 · 야외', k: 'chairs' },
+      { id: 'c_duck', n: '오리 의자', d: '커버 씌움 선택', k: 'chairs' },
+      { id: 'c_stock', n: '스타킹 의자', d: '아이보리 · 리본 · 연회', k: 'chairs' },
+      { id: 'c_vip', n: '의전용 의자', d: '내빈석 · 단상 위', k: 'chairs' },
+      { id: 'c_wood', n: '우드 의자', d: '웨딩 · 가든', k: 'chairs' },
+      { id: 'c_bar', n: '바 의자', d: '스탠딩 테이블용 높은 의자', k: 'standt' },
+      { id: 'c_lemon', n: '레몬 의자', d: '컬러 의자 · 포인트용', k: 'chairs', q: 1 } ] },
+    { h: '테이블 · 대신 구해 드려요', items: [
+      { id: 't_dura', n: '듀라 테이블', d: '600×1200 · 600×1800 · 760×1800', k: 'tables' },
+      { id: 't_rect', n: '사각 테이블', d: '450×1800 · 600×1500 · 600×1800', k: 'tables' },
+      { id: 't_r4', n: '4인 원탁', d: '테이블보 포함', k: 'tables' },
+      { id: 't_r8', n: '8인 · 10인 원탁', d: '연회 · 돌잔치 · 시상식', k: 'round' },
+      { id: 't_rp', n: '플라스틱 원탁', d: '야외 · 체육대회', k: 'tables' },
+      { id: 't_low', n: '교자상', d: '좌식 행사', k: 'tables' },
+      { id: 't_cafe', n: '카페테리아 세트', d: '테이블 · 의자 · 파라솔', k: 'para' },
+      { id: 't_cover', n: '테이블보 · 의자 커버', d: '아이보리 · 곤색 · 레드 포인트', q: 1 } ] },
+    { h: '렌탈 비품', items: [
+
+      { id: 'tent', n: '몽골텐트 · 캐노피', d: '3×3부터 대형 천막까지 · 페스티벌 존', k: 'tent', q: 1 },
+      { id: 'para', n: '파라솔', d: '해변 · 루프탑', q: 1 },
+      { id: 'shade', n: '그늘막 · 쉐이드', d: '페스티벌 · 야외 휴식존', k: 'shade', q: 1 },
+      { id: 'heat', n: '난방기 · 냉방기', d: '겨울 야외 · 여름 행사', q: 1 },
+      { id: 'radio', n: '무전기', d: '스태프 연락', q: 1 },
+      { id: 'photo', n: '포토존', d: '배경 · 트러스 · 카펫', k: 'pwall', q: 1 },
+      { id: 'wc', n: '간이화장실', d: '야외 · 장시간 행사', k: 'wc', q: 1 } ] },
+    { h: '음식 · 대신 구해 드려요', items: [
+      { id: 'f_stand', n: '스탠딩 뷔페', d: '뷔페 라인 + 스탠딩 테이블 · 서서 자유롭게', k: 'food_stand', q: 1 },
+      { id: 'f_serve', n: '원탁 서빙', d: '앉은 자리로 가져다 드리는 식사', k: 'food_serve', q: 1 },
+      { id: 'f_sitbuf', n: '착석 뷔페', d: '뷔페 라인 + 원탁 좌석', k: 'food_sitbuf', q: 1 },
+      { id: 'f_wine', n: '와인 핑거푸드', d: '가벼운 한입 음식 · 스탠딩 테이블 · 와인 바', k: 'food_wine', q: 1 },
+      { id: 'f_box', n: '단체 도시락', d: '한식 · 비건 · 돌잔치 보자기 포장', k: 'fbox', q: 1 },
+      { id: 'f_dessert', n: '디저트 · 다과 테이블', d: '케이크 · 쿠키 · 과일', k: 'fdessert', q: 1 },
+      { id: 'f_drink', n: '웰컴 드링크', d: '입구 음료 테이블', k: 'fdrink', q: 1 },
+      { id: 'f_style', n: '테이블 스타일링', d: '꽃 · 식기 · 색 맞춤 · 현장 플레이팅', k: 'fstyle', q: 1 },
+      { id: 'f_staff', n: '서빙 스태프', d: '음식 · 음료 담당', k: 'fstaff', q: 1 } ] },
+    { h: '그 밖의 대행 품목', items: [
+      { id: 'x_line', n: '대형 라인어레이', d: '큰 공연 · 야외 행사', k: 'linearr', q: 1 },
+      { id: 'x_console', n: '디지털 콘솔', d: '40~48채널 · 공연 · 행사', q: 1 },
+      { id: 'x_amp', n: '충전식 앰프 · 메가폰', d: '야외 안내 · 체육대회', q: 1 },
+      { id: 'x_office', n: '사무가구', d: '책상 · 회의 테이블 · 사무 의자 · 파티션', k: 'office', q: 1 },
+      { id: 'x_lounge', n: '소파 · 빈백', d: '라운지 · 대기 공간', k: 'lounge', q: 1 },
+      { id: 'x_hanger', n: '전신거울 · 행거', d: '대기실 · 팝업', q: 1 },
+      { id: 'x_appl', n: '냉온수기 · 전자레인지', d: '스태프 · 대기실', q: 1 },
+      { id: 'x_props', n: '이벤트 소품', d: '인형탈 · 골든벨 세트 · 추첨함 · 태극기 · 차단봉', k: 'props', q: 1 } ] }
+  ];
+  var PRE = {
+    corp: ['snd', 'mic', 'conf', 'interp', 'icom', 'led', 'proj', 'tech', 'podium', 't_dura', 'c_steel', 'f_box'],
+    party: ['snd', 'mic', 'dj', 'light', 'led', 'laser', 'f_wine'],
+    wedding: ['snd', 'mic', 'band', 'light', 'proj', 'booth', 'frame'],
+    popup: ['snd', 'mic', 'light', 'led', 'map', 'tech', 'show', 'banner', 'booth', 'print', 'f_wine', 'f_drink'],
+    fest: ['snd', 'band', 'dj', 'light', 'led', 'laser', 'stage', 'icom', 'tech', 'gen7', 'tent', 'shade', 'wc'],
+    open: ['snd', 'mic', 'srow', 'c_steel', 'cut', 'carpet', 'recep', 'wreath', 'arch', 'podium', 'booth'],
+    ground: ['snd', 'mic', 'srow', 'c_plas', 'shovel', 'tent', 'gen7', 'podium', 'recep', 'wreath', 'wc'],
+    award: ['snd', 'mic', 'light', 'led', 'award', 'carpet', 's100', 'podium', 'pwall', 'tech', 'f_serve'],
+    seminar: ['semi', 'mic', 'srow', 't_dura', 'proj', 'tv', 'pc', 'podium', 'recep', 'banner'],
+    sports: ['snd', 'mic', 'tent', 't_rp', 'c_plas', 'track', 'award', 'gen7', 'wc', 'radio', 'icom'],
+    dol: ['snd', 'mic', 'dol', 's50', 'booth', 'mini', 'arch', 'proj', 'f_sitbuf', 'f_dessert'],
+    flea: ['snd', 'market', 'para', 'gen4', 'wc', 'banner', 'radio'],
+    etc: ['snd', 'mic']
+  };
+  var TN = { corp: '기업 행사 · 컨퍼런스', party: '송년회 · 파티', wedding: '결혼식', popup: '팝업 · 브랜드 행사', fest: '공연 · 페스티벌', open: '오픈식 · 개업식', ground: '기공식 · 착공식 · 준공식', award: '시상식', seminar: '세미나 · 설명회', sports: '체육대회', dol: '돌잔치', flea: '플리마켓', etc: '그 밖의 행사' };
+  var list = document.getElementById('list'), byId = {}, type = '';
+  G.forEach(function (g) {
+    var w = document.createElement('div'); w.className = 'grp';
+    var h = document.createElement('h3'); h.textContent = g.h; w.appendChild(h);
+    g.items.forEach(function (it) {
+      byId[it.id] = it;
+      var l = document.createElement('label'); l.className = 'it';
+      l.innerHTML = '<input type="checkbox" value="' + it.id + '"><span class="box" aria-hidden="true"></span><span><b></b><small></small></span>';
+      l.querySelector('b').textContent = it.n; l.querySelector('small').textContent = it.d;
+      w.appendChild(l);
+    });
+    list.appendChild(w);
+  });
+  function picked() { return Array.prototype.map.call(list.querySelectorAll('input:checked'), function (i) { return byId[i.value]; }); }
+  function upd() {
+    var p = picked(), s = document.getElementById('sum');
+    s.innerHTML = p.length ? '<b>' + p.length + '개</b> · ' + p.map(function (x) { return x.n; }).join(', ') : (type ? '필요한 것을 체크해 주세요.' : '먼저 행사 종류를 골라 주세요.');
+    var ks = p.map(function (x) { return x.k; }).filter(function (k, i, a) { return k && a.indexOf(k) === i; });
+    document.getElementById('to3d').href = 'room.html' + (ks.length ? '?add=' + ks.join(',') : '');
+  }
+  document.querySelectorAll('.types button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      type = b.getAttribute('data-t');
+      document.querySelectorAll('.types button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      list.querySelectorAll('input').forEach(function (i) { i.checked = PRE[type].indexOf(i.value) > -1; });
+      upd();
+    });
+  });
+  list.addEventListener('change', upd);
+  function toast(t) { var e = document.getElementById('toast'); e.textContent = t; e.classList.add('on'); setTimeout(function () { e.classList.remove('on'); }, 2600); }
+  document.getElementById('send').addEventListener('click', function () {
+    var p = picked();
+    var txt = '[낙원동산 견적 문의]\n행사: ' + (TN[type] || '미정') + '\n날짜: ' + (document.getElementById('when').value || '미정') + ' · 인원: ' + (document.getElementById('ppl').value || '미정') + '\n필요한 것: ' + (p.length ? p.map(function (x) { return x.n; }).join(', ') : '상담 후 결정');
+    var etc = document.getElementById('etc').value.trim(); if (etc) txt += '\n그 밖에: ' + etc;
+    var go = function () { window.open('https://ig.me/m/groundheaven.busan', '_blank', 'noopener'); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast('목록을 복사했어요. DM 창에 붙여 넣어 주세요.'); setTimeout(go, 700); }, function () { toast('DM 창을 열어요. 목록을 적어 보내 주세요.'); go(); });
+      else { toast('DM 창을 열어요. 목록을 적어 보내 주세요.'); go(); }
+    } catch (e) { go(); }
+  });
+  upd();
+})();
+</script>
+<p style="margin:0;padding:22px 20px 30px;background:#0B0B0B;font-family:'Noto Sans KR',system-ui,sans-serif;font-size:13px;color:rgba(247,247,244,.75)">낙원동산 — 진행 (주)어썸패밀리 · <a href="director/" style="color:#F7F7F4;font-weight:700;display:inline-flex;align-items:center;min-height:44px">크리에이티브 디렉터 김민호 작업 보기 ↗</a></p>
+</body>
+</html>
