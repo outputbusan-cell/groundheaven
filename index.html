@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>집들이부터 페스티벌까지 | 낙원동산</title>
+<meta name="description" content="송년회·시상식부터 페스티벌까지. 무대·음향·조명·영상과 행사 홍보까지 한 팀이 맡아요. 3D로 먼저 만들어 보세요.">
+<meta property="og:title" content="낙원동산 · 집들이부터 페스티벌까지">
+<meta property="og:description" content="3D로 우리 행사를 먼저 세워 보세요.">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="data:,">
+<script>
+/* QR·링크로 ?pre= ?scale= 이 붙어 오면 바로 3D 세팅룸으로 */
+(function () { var h = location.hash; if (/^#pre-[a-z_]+$/.test(h)) location.replace('room.html' + h); })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap">
+<style>
+:root{--a:#C8F52B;--k:#0B0B0B;--p:#F7F7F4;--mute:#5E5E58;--line:rgba(11,11,11,.14);--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--p);color:var(--k);font-family:'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+/* 1. 첫 화면 */
+.hero{position:relative;background:#060607;color:var(--p);overflow:hidden;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px;max-width:1120px;margin:0 auto}
+.hgrid{max-width:1120px;margin:0 auto;padding:0 20px}
+.vbox{position:relative;margin:0 auto;height:calc(100svh - 56px - 196px - env(safe-area-inset-bottom));min-height:300px;max-height:760px;aspect-ratio:9/16;max-width:100%;border-radius:16px;overflow:hidden;background:#111}
+.vbox video,.vbox .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px;font-weight:700;font-size:19px;letter-spacing:-.035em}
+.tag{font-size:13px;font-weight:700;color:var(--a)}
+.hin{padding-top:18px}
+h1{margin:0;font-size:clamp(26px,7.2vw,60px);font-weight:900;letter-spacing:-.045em;line-height:1.18}
+h1 em{font-style:normal;color:var(--a)}
+.hero .lead{display:none}
+.lead{margin:14px 0 0;font-size:clamp(15px,4.1vw,19px);line-height:1.6;color:rgba(247,247,244,.88);max-width:560px}
+.go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:440px;min-height:58px;margin-top:14px;padding:0 22px;border-radius:14px;background:var(--a);color:var(--k);font-size:17px;font-weight:900;text-decoration:none;letter-spacing:-.02em}
+.go span{font-size:22px}
+.cap{margin:10px 0 0;font-size:11px;color:rgba(247,247,244,.55)}
+
+.evmain{display:block;margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--a);color:var(--k);text-decoration:none}
+.evmain small{display:block;font-size:12px;font-weight:700}
+.evmain b{display:flex;align-items:center;justify-content:space-between;margin-top:4px;font-size:clamp(24px,6.6vw,34px);font-weight:900;letter-spacing:-.04em;line-height:1.15}
+.evmain em{display:block;margin-top:4px;font-style:normal;font-size:14px;font-weight:700}
+.evg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.evg a{display:flex;flex-direction:column;justify-content:center;min-height:68px;padding:10px 14px;border:1.5px solid var(--k);border-radius:12px;text-decoration:none;color:var(--k);background:#fff}
+.evg a:active{background:var(--k);color:var(--p)}
+.evg b{font-size:16px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.evg em{margin-top:2px;font-style:normal;font-size:12px;color:var(--mute);line-height:1.35}
+.evg a:active em{color:rgba(247,247,244,.7)}
+@media(min-width:820px){.evg{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.pk{background:var(--p)}
+.pkimg{position:relative;display:block;margin-top:20px;border-radius:14px;overflow:hidden;background:#060607;aspect-ratio:1200/468;text-decoration:none}
+.pkimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pkimg span{position:absolute;right:10px;bottom:10px;min-height:48px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;border-radius:12px;background:var(--a);color:var(--k);font-weight:900;font-size:15px}
+.rows{list-style:none;margin:16px 0 0;padding:0;border-top:2px solid var(--k)}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.rows b{font-size:16px;font-weight:900;letter-spacing:-.02em}
+.rows em{font-style:normal;font-size:15px;font-weight:900;white-space:nowrap;text-align:right}
+.rows em.q{font-weight:700;color:var(--mute)}
+.rows small{grid-column:1/-1;font-size:13px;line-height:1.5;color:var(--mute)}
+.rows li.tot{border-bottom:2px solid var(--k)}
+.rows li.tot b{font-size:17px}.rows li.tot em{font-size:clamp(18px,5vw,22px)}
+.q3{margin-top:22px;display:grid;gap:18px}
+.q3 h3{margin:0 0 8px;font-size:14px;font-weight:900;letter-spacing:-.02em}
+.q3 h3 small{font-weight:500;color:var(--mute);margin-left:6px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.seg.two{grid-template-columns:1fr 1fr}
+.seg button{min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px;font-weight:900;letter-spacing:-.02em;cursor:pointer;color:var(--k);padding:6px}
+.seg button em{display:block;font-style:normal;font-size:11px;font-weight:500;color:var(--mute);margin-top:2px}
+.seg button[aria-pressed="true"]{background:var(--k);color:var(--p);border-color:var(--k)}
+.seg button[aria-pressed="true"] em{color:rgba(247,247,244,.75)}
+.fp{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:end;padding:14px;border-radius:14px;background:#fff;border:1.5px solid var(--line)}
+.fp output{display:block;font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.fp input{width:100%;height:44px;margin:6px 0 0;accent-color:#0B0B0B}
+.fp .fl{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.fp p{margin:8px 0 0;font-size:13px;line-height:1.5;font-weight:700}
+.fp svg{width:92px;height:110px;display:block}
+.who{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;margin:18px 0 0;padding:12px;border-radius:12px;background:#0B0B0B;color:#F7F7F4;text-decoration:none}
+.who img{width:84px;height:104px;object-fit:cover;border-radius:8px;display:block}
+.who small{display:block;font-size:11px;font-weight:700;color:#C8F52B}
+.who b{display:block;margin-top:2px;font-size:18px;font-weight:900;letter-spacing:-.03em}
+.who p{margin:4px 0 0;font-size:12px;line-height:1.5;color:rgba(247,247,244,.75)}
+.who u{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;text-decoration:none;border-bottom:1px solid #C8F52B}
+.ct{flex:1;min-height:54px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #0B0B0B;border-radius:12px;font-weight:900;font-size:15px;text-decoration:none;color:#0B0B0B;background:#fff}
+.ct.kk{background:#FEE500;border-color:#FEE500}
+.pnote{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--mute)}
+/* 2. 규모 */
+.sec{padding:56px 0}
+.sec h2{margin:0;font-size:clamp(24px,6.4vw,40px);font-weight:900;letter-spacing:-.04em;line-height:1.2}
+.sec .sub{margin:8px 0 0;font-size:15px;color:var(--mute);line-height:1.6}
+#s-scale{scroll-margin-top:0}
+.scale{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.tile{position:relative;display:block;border-radius:14px;overflow:hidden;background:#060607;color:var(--p);text-decoration:none;aspect-ratio:4/5}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.tile:active img{transform:scale(1.04)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,6,7,0) 40%,rgba(6,6,7,.9) 100%)}
+.tile div{position:absolute;z-index:1;left:12px;right:12px;bottom:12px}
+.tile b{display:block;font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.tile b small{font-size:.5em;font-weight:700;margin-left:2px}
+.tile span{display:block;margin-top:6px;font-size:13px;font-weight:700;line-height:1.35}
+.tile i{position:absolute;z-index:1;right:10px;top:10px;font-style:normal;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(11,11,11,.6);color:var(--p)}
+.tile.fest i{background:var(--a);color:var(--k)}
+
+/* 3. 맡길 수 있는 일 */
+.dark{background:var(--k);color:var(--p)}
+.dark .sub{color:rgba(247,247,244,.7)}
+.jobs{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid rgba(247,247,244,.2)}
+.jobs li{display:grid;gap:4px;padding:16px 0;border-bottom:1px solid rgba(247,247,244,.2)}
+.jobs b{font-size:clamp(18px,4.8vw,24px);font-weight:900;letter-spacing:-.03em}
+.jobs span{font-size:14px;color:rgba(247,247,244,.72);line-height:1.55}
+.jobs li.hl b{color:var(--a)}
+
+/* 4. 디렉터 */
+.dir{display:grid;grid-template-columns:108px 1fr;gap:16px;align-items:center;margin-top:22px}
+.dir img{width:108px;height:132px;object-fit:cover;border-radius:12px;display:block}
+.dir small{display:block;font-size:12px;font-weight:700;color:var(--mute)}
+.dir b{display:block;margin-top:2px;font-size:clamp(20px,5.4vw,28px);font-weight:900;letter-spacing:-.035em}
+.dir p{margin:6px 0 0;font-size:13px;line-height:1.6;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:12px;font-weight:900;font-size:16px;text-decoration:none}
+.btn.k{background:var(--k);color:var(--p)}
+.btn.line{border:1.5px solid var(--k)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+
+/* 5. 마무리 */
+.end{padding:60px 0 calc(40px + env(safe-area-inset-bottom))}
+.brand{margin:0;font-size:clamp(17px,4.6vw,22px);line-height:1.7;color:rgba(247,247,244,.8)}
+.brand b{display:block;margin-top:4px;color:var(--p);font-size:clamp(22px,6vw,32px);font-weight:900;letter-spacing:-.035em;line-height:1.3}
+.end .btn.a{background:var(--a);color:var(--k)}
+.end .btn.w{border:1.5px solid rgba(247,247,244,.6);color:var(--p)}
+.cts{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:820px){.cts{grid-template-columns:repeat(3,1fr)}}
+.cts li{border:1px solid rgba(247,247,244,.25);border-radius:12px;padding:10px 14px}
+.cts small{display:block;font-size:11px;font-weight:700;color:#C8F52B}
+.cts a{display:flex;align-items:center;min-height:32px;font-size:16px;font-weight:900;text-decoration:none;color:#F7F7F4}
+.by{margin:14px 0 0;font-size:13px;color:rgba(247,247,244,.7)}
+.foot{margin-top:36px;padding-top:16px;border-top:1px solid rgba(247,247,244,.2);font-size:12px;color:rgba(247,247,244,.6);display:flex;flex-wrap:wrap;gap:6px 16px}
+.foot a{min-height:44px;display:inline-flex;align-items:center}
+
+@media(min-width:820px){
+  .scale{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hgrid{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;padding-bottom:40px}
+  .hin{padding-top:0;order:-1}
+  .vbox{height:min(80vh,760px)}
+  .hero .lead{display:block}
+  .jobs{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.vbtns{position:absolute;z-index:3;right:10px;bottom:10px;display:flex;gap:6px}
+.vsnd{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(11,11,11,.6);color:#F7F7F4;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.vplay{display:none;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(11,11,11,.7);color:#F7F7F4;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.vplay.on{display:inline-flex}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="top"><a class="logo" href="index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="11" cy="15" r="11" fill="#F7F7F4"/><circle cx="17" cy="10" r="8" fill="#C8F52B"/></svg>낙원동산</a><span class="tag">3D로 먼저 세워 보기</span></div>
+<div class="hgrid">
+<div class="vbox">
+<img class="poster" src="assets/buildup_hq.jpg" alt="">
+<video id="hv" autoplay muted loop playsinline preload="auto" poster="assets/buildup_hq.jpg" aria-label="3D 세팅룸 실제 화면: 옵션을 하나씩 더하면 1명에서 10,000명 무대까지 커지는 영상"><source src="assets/buildup_hq.mp4" type="video/mp4"></video>
+<div class="vbtns"><button type="button" class="vplay" id="vplay"><span aria-hidden="true">▶</span>영상 재생</button><button type="button" class="vsnd" id="vsnd" aria-pressed="false">소리 켜기</button></div>
+</div>
+<div class="hin">
+<h1>집들이부터<br>페스티벌까지,<br><em>무엇이든 설레게.</em></h1>
+<p class="lead">3D로 먼저 세워 보고, 금액까지 보고 맡겨요.</p>
+<a class="go" href="#types">내 행사 골라 보기 <span aria-hidden="true">↓</span></a>
+<p class="cap">영상은 낙원동산 3D 세팅룸 실제 화면 · 진행 (주)어썸패밀리</p>
+</div>
+</div>
+</header>
+
+<main>
+<section class="sec" id="types" aria-labelledby="s-types" style="background:#FFFFFF"><div class="wrap">
+<h2 id="s-types">어떤 행사든<br>먼저 세워 봐요</h2>
+<p class="sub">누르면 그 행사가 3D로 열려요. 고르는 대로 금액이 바뀝니다.</p>
+<a class="evmain" href="#pk"><small>기업 송년회 · 종무식 · 창립 기념</small><b>기업 풀패키지<span aria-hidden="true">↓</span></b><em>식사까지 한 번에, 금액 먼저 보기</em></a>
+<div class="evg">
+<a href="room.html?pre=ye_home"><b>집들이</b><em>DJ · 빔 · 파티</em></a>
+<a href="room.html?pre=party"><b>하우스 파티</b><em>조명 · 음악 · 음식</em></a>
+<a href="room.html?pre=wedding"><b>웨딩 애프터파티</b><em>무대 · 포토부스</em></a>
+<a href="room.html?pre=rave"><b>레이브</b><em>레이저 · 대형 음향</em></a>
+<a href="room.html?pre=dol"><b>돌잔치</b><em>포토존 · 돌상</em></a>
+<a href="room.html?pre=flea"><b>플리마켓</b><em>부스 · 파라솔</em></a>
+<a href="room.html?pre=wine"><b>와인 파티</b><em>스탠딩 · 와인바</em></a>
+<a href="room.html?pre=ye_award"><b>시상식</b><em>단상 · 트로피</em></a>
+<a href="room.html?pre=sports"><b>체육대회</b><em>야외 · 대형 음향</em></a>
+<a href="room.html?pre=opening"><b>오픈식 · 개업식</b><em>리본 · 포토월</em></a>
+<a href="room.html?pre=concert"><b>공연</b><em>무대 · 조명</em></a>
+<a href="room.html?pre=mapping"><b>매핑 쇼</b><em>건물 외벽에 영상</em></a>
+</div>
+</div></section>
+
+<section class="sec pk" id="pk" aria-labelledby="s-pk"><div class="wrap">
+<h2 id="s-pk">기업 행사라면,<br>세 가지만 고르세요</h2>
+<p class="sub">인원 · 식사 방식 · 1인 금액. 고르는 대로 금액이 바로 바뀌어요.</p>
+<div class="q3">
+<div><h3>몇 명이 오나요</h3><div class="seg" id="qN"><button type="button" data-n="50">50명</button><button type="button" data-n="100" aria-pressed="true">100명</button><button type="button" data-n="200">200명</button><button type="button" data-n="300">300명</button></div></div>
+<div><h3>식사는 어떻게</h3><div class="seg two" id="qF"><button type="button" data-f="sitbuf">뷔페식<em>원탁에 앉아 · 뷔페 라인</em></button><button type="button" data-f="serve" aria-pressed="true">코스 요리식<em>자리로 한 코스씩</em></button></div></div>
+<div><h3>1인 식사 금액<small>3만~10만 원</small></h3>
+<div class="fp"><div><output id="fpOut">30,000원</output><input type="range" id="fpIn" min="30000" max="100000" step="5000" value="30000" aria-label="1인 식사 금액"><div class="fl"><span>3만</span><span>5만</span><span>7만</span><span>10만</span></div><p id="fpTxt"></p></div><svg id="fpSvg" viewBox="0 0 92 110" aria-hidden="true"></svg></div></div>
+</div>
+<a class="pkimg" id="pk3d" href="room.html?pre=corp_full" style="margin-top:22px"><img src="assets/full.jpg" alt="3D 세팅룸: 원탁 100명, 트러스 무대, LED, 포토월이 놓인 기업 송년회"><span>이 구성 3D로 보기 →</span></a>
+<ul class="rows">
+<li><b>음향 · 조명</b><em>5,000,000원</em><small>행사 음향(라인어레이·서브) · 무대조명 세트 · 오퍼레이터</small></li>
+<li><b>디렉팅</b><em>3,000,000원</em><small>기획 · 연출 총괄 · 큐시트 · 리허설</small></li>
+<li><b id="rFn">식사 · 코스 요리식</b><em id="rF">3,000,000원</em><small id="rFs">100명 × 30,000원 · 웰컴 드링크 · 디저트 · 서빙 · 테이블 스타일링은 메뉴와 함께 안내</small></li>
+<li><b>손님 맞이</b><em class="q">견적 문의</em><small>접수 데스크 · 포토월 · 포토부스 · 원탁 세트 · 단상</small></li>
+<li><b>무대 · 트러스 · LED 더하기</b><em class="q">+3,150,000원</em><small>중형 무대 · 사각 트러스 · LED 스크린 · DJ 부스 · 원하면 3D에서 더하세요</small></li>
+<li><b>행사 홍보</b><em class="q">견적 문의</em><small>초대장 · 릴스 영상 · SNS 게시물</small></li>
+<li class="tot"><b>합계</b><em id="rT">11,000,000원부터</em><small>+ 손님 맞이 · 행사 홍보는 날짜·장소를 받고 한 번에 견적</small></li>
+</ul>
+<p class="pnote">시작가 · VAT 기준 확인 중 · 메뉴는 상담 때 확정 · 대관료 별도</p>
+<a class="who" href="https://claude.ai/artifact/Kc4FesbsuHpDhcxQbvJXbg" target="_blank" rel="noopener"><img src="assets/director-minho.jpg" alt="디제이 부스에 선 크리에이티브 디렉터 김민호" loading="lazy"><div><small>이 구성을 맡을 사람 · 진행 (주)어썸패밀리</small><b>크리에이티브 디렉터 <span class="dname">김민호</span></b><p>2011년부터 행사 기획·운영 · 부산국제영화제 VIP 행사 · 콘크리트 정글 · 부산시립미술관 뮤지엄 나잇</p><u>지난 작업 보기 ↗</u></div></a>
+<div class="row" id="ctRow"><a class="btn k" style="flex:1 1 100%" href="https://ig.me/m/groundheaven.busan" target="_blank" rel="noopener">이 구성으로 인스타 DM 문의</a></div>
+</div></section>
+
+<section class="sec" aria-labelledby="s-scale" style="background:#FFFFFF"><div class="wrap">
+<h2 id="s-scale">규모로 골라도 돼요</h2>
+<p class="sub">100명 송년회부터 10,000명 페스티벌까지.</p>
+<div class="scale">
+<a class="tile" href="room.html?pre=corp_full"><img src="assets/t1.jpg" alt="" loading="lazy"><i>실내</i><div><b>100<small>명</small></b><span>송년회 · 종무식</span></div></a>
+<a class="tile" href="room.html?pre=ye_award&amp;people=300"><img src="assets/t2.jpg" alt="" loading="lazy"><i>실내</i><div><b>300<small>명</small></b><span>시상식 · 창립 기념</span></div></a>
+<a class="tile" href="room.html?pre=sports&amp;people=2500"><img src="assets/t3.jpg" alt="" loading="lazy"><i>야외</i><div><b>2,500<small>명</small></b><span>체육대회 · 야외 행사</span></div></a>
+<a class="tile fest" href="room.html?scale=5"><img src="assets/t4.jpg" alt="" loading="lazy"><i>페스티벌</i><div><b>10,000<small>명+</small></b><span>브랜드 페스티벌</span></div></a>
+</div>
+</div></section>
+
+<section class="sec dark" aria-labelledby="s-jobs"><div class="wrap">
+<h2 id="s-jobs">처음부터 끝까지 맡겨요</h2>
+<p class="sub">장소만 정해지면 나머지는 저희가 챙겨요.</p>
+<ul class="jobs">
+<li><b>기획 · 연출 · 현장 운영</b><span>식순, 큐시트, 리허설, 당일 진행까지</span></li>
+<li><b>무대 · 음향 · 조명 · LED</b><span>단상 하나부터 페스티벌 무대 건설까지</span></li>
+<li><b>미디어 매핑</b><span>건물 외벽, 바닥, 벽에 회사 이야기를 영상으로</span></li>
+<li><b>의자 · 테이블 · 발전기</b><span>필요한 비품은 저희가 대신 구해 드려요</span></li>
+<li class="hl"><b>행사 홍보 · 마케팅</b><span>초대장, 릴스 영상, SNS 게시물까지 행사에 맞춰</span></li>
+</ul>
+</div></section>
+
+</main>
+
+<footer class="dark end"><div class="wrap">
+<p class="brand">설레지 않는 건 만들지 않습니다.<br>그래서 무엇이든 설레게 만듭니다.<b>집들이부터 페스티벌까지, 낙원동산.</b></p>
+<ul class="cts"><li><small>전화</small><a href="tel:01093280295">010-9328-0295</a></li><li><small>메일</small><a href="mailto:outputbusan@gmail.com">outputbusan@gmail.com</a></li><li><small>인스타</small><a href="https://ig.me/m/groundheaven.busan" target="_blank" rel="noopener">@groundheaven.busan</a></li></ul>
+<div class="foot"><span>진행 (주)어썸패밀리 · 크리에이티브 디렉터 김민호</span><span>앱 곧 출시</span><a href="https://www.instagram.com/groundheaven.busan/" target="_blank" rel="noopener">@groundheaven.busan</a><a href="https://claude.ai/artifact/FTY4gqGLHumvqfNE8eMnDG" target="_blank" rel="noopener">낙원동산 전체 사이트 ↗</a></div>
+</div></footer>
+
+<script>
+(function () {
+  var N = 100, F = 'serve', P = 30000, BASE = 5000000 + 3000000;
+  var M = { serve: ['3코스 · 전채 · 메인 · 디저트', '4코스 · 수프가 더해져요', '5코스 · 생선 요리가 더해져요', '6코스 · 생선과 고기 메인 둘 다'], sitbuf: ['한식 · 양식 기본 뷔페', '회 · 초밥 코너가 더해져요', '즉석 스테이크 코너가 더해져요', '호텔식 디저트 코너까지'] };
+  var won = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; };
+  var $ = function (id) { return document.getElementById(id); };
+  function lv() { return P < 45000 ? 1 : P < 65000 ? 2 : P < 85000 ? 3 : 4; }
+  function draw() {
+    var l = lv(), h = '', y = 100, cols = ['#d98a3a', '#7aa344', '#9a4f2e', '#C8F52B'];
+    h += '<rect x="6" y="102" width="80" height="4" rx="2" fill="#0B0B0B"/>';
+    for (var i = 0; i < l; i++) { var w = 74 - i * 14, x = 46 - w / 2; y -= 22; h += '<rect x="' + x + '" y="' + (y + 14) + '" width="' + w + '" height="5" rx="2.5" fill="#0B0B0B"/>'; for (var j = 0; j < 3; j++) h += '<circle cx="' + (x + w * (j + 1) / 4) + '" cy="' + (y + 9) + '" r="' + (6 - i * 0.6) + '" fill="' + cols[(i + j) % 4] + '"/>'; if (i < l - 1) h += '<rect x="45" y="' + (y - 3) + '" width="2" height="12" fill="#0B0B0B"/>'; }
+    $('fpSvg').innerHTML = h;
+  }
+  function upd() {
+    var food = N * P, nm = F === 'serve' ? '코스 요리식' : '뷔페식';
+    $('fpOut').textContent = won(P); $('fpTxt').textContent = M[F][lv() - 1];
+    $('rFn').textContent = '식사 · ' + nm; $('rF').textContent = won(food);
+    $('rFs').textContent = N + '명 × ' + won(P) + ' · ' + M[F][lv() - 1];
+    $('rT').textContent = won(BASE + food) + '부터';
+    $('pk3d').href = 'room.html?pre=corp_full&people=' + N + '&food=' + F + '&fpp=' + P;
+    [].forEach.call(document.querySelectorAll('#qN button'), function (b) { b.setAttribute('aria-pressed', +b.dataset.n === N); });
+    [].forEach.call(document.querySelectorAll('#qF button'), function (b) { b.setAttribute('aria-pressed', b.dataset.f === F); });
+    draw();
+  }
+  $('qN').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { N = +b.dataset.n; upd(); } });
+  $('qF').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { F = b.dataset.f; upd(); } });
+  $('fpIn').addEventListener('input', function () { P = +this.value; upd(); });
+  var CT = { kakao: '' /* 채널 공개 켜면 'https://pf.kakao.com/_xnxhxbeX/chat' */, mail: 'outputbusan@gmail.com', tel: '010-9328-0295' };
+  $('ctRow').insertAdjacentHTML('beforeend', (CT.kakao ? '<a class="ct kk" href="' + CT.kakao + '" target="_blank" rel="noopener">카카오톡 채널</a>' : '') + (CT.mail ? '<a class="ct" href="mailto:' + CT.mail + '">메일</a>' : '') + (CT.tel ? '<a class="ct" href="tel:' + CT.tel.replace(/[^0-9+]/g, '') + '">전화</a>' : ''));
+  upd();
+})();
+(function () {
+  var v = document.getElementById('hv'); if (!v) return;
+  /* 휴대폰 자동재생: 음소거 속성 강제 + 여러 번 재시도 + 첫 터치·스크롤 재생, 그래도 막히면(저전력 모드 등) '영상 재생' 버튼 */
+  var pb = document.getElementById('vplay');
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+  function tryPlay() { if (!v.paused) return; var p; try { p = v.play(); } catch (e) { pb.classList.add('on'); return; } if (p && p.then) p.then(function () { pb.classList.remove('on'); }, function () { pb.classList.add('on'); }); }
+  v.addEventListener('playing', function () { pb.classList.remove('on'); });
+  ['loadedmetadata', 'loadeddata', 'canplay', 'canplaythrough', 'suspend', 'stalled'].forEach(function (n) { v.addEventListener(n, tryPlay); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tryPlay(); });
+  ['touchstart', 'pointerdown', 'scroll', 'wheel', 'keydown'].forEach(function (n) { window.addEventListener(n, tryPlay, { passive: true, capture: true }); });
+  pb.addEventListener('click', function (e) { e.stopPropagation(); tryPlay(); });
+  var sb = document.getElementById('vsnd'); sb.addEventListener('click', function (e) { e.stopPropagation(); var on = v.muted; v.muted = !on; sb.setAttribute('aria-pressed', on ? 'true' : 'false'); sb.textContent = on ? '소리 끄기' : '소리 켜기'; tryPlay(); });
+  tryPlay(); setTimeout(tryPlay, 300); setTimeout(tryPlay, 1000); setTimeout(function () { if (v.paused) pb.classList.add('on'); }, 2500);
+})();
+</script>
+</body>
+</html>

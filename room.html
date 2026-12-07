@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3D 세팅룸 | 낙원동산</title>
+<meta name="description" content="작은 DJ 파티부터 페스티벌 무대 전체 건설까지, 고르는 대로 3D로 쌓이고 대략 금액이 나와요.">
+<meta property="og:title" content="낙원동산 3D 세팅룸">
+<meta property="og:image" content="assets/room-poster.jpg">
+<meta name="theme-color" content="#0B0B0B">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap">
+<link rel="preload" as="script" href="vendor/three.min.js"><link rel="preload" as="script" href="vendor/three-fx.js">
+<style>
+:root{--a:#C8F52B;--k:#0B0B0B;--p:#F7F7F4;--line:rgba(11,11,11,.14);--mute:#5E5E58;--head:56px;--bar:72px;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--p);color:var(--k);font-family:'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+button{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:40;height:var(--head);background:#f7f7f4;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header nav{max-width:1440px;height:100%;margin:0 auto;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:48px}
+.logo b{font-weight:700;font-size:19px;letter-spacing:-.035em}
+.menu{display:flex;align-items:center;gap:16px}
+.menu a{min-height:48px;display:inline-flex;align-items:center;text-decoration:none;font-weight:500;font-size:14px}
+.menu a[aria-current]{box-shadow:inset 0 -3px 0 var(--a)}
+.menu a.dm{min-height:40px;padding:0 12px;border-radius:8px;background:var(--k);color:var(--a);font-weight:700}
+@media(max-width:480px){.menu a.hide-s{display:none}}
+
+/* layout: phone = 3D on top (sticky), choices below. desktop = choices left, 3D right */
+.app{display:grid;grid-template-columns:minmax(0,1fr);max-width:1680px;margin:0 auto}
+.view{position:sticky;top:var(--head);z-index:20;height:46svh;min-height:300px;background:#060607;overflow:hidden;touch-action:pan-y;cursor:grab;transition:height .7s cubic-bezier(.65,0,.35,1)}
+.view.big{height:calc(100svh - var(--head) - var(--bar))}
+.view.drag{cursor:grabbing}
+.view canvas{display:block;width:100%;height:100%}
+.ov{position:absolute;z-index:5}
+.ttl{left:14px;top:12px;right:120px;color:var(--p);pointer-events:none;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.view.day .ttl,.view.day .hint{color:#0B0B0B;text-shadow:0 1px 8px rgba(247,247,244,.8)}
+.ttl b{display:block;font-size:19px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
+.ttl span{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:2px}
+.vbtns{right:10px;top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.vb{min-height:44px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid rgba(247,247,244,.28);background:rgba(11,11,11,.62);color:var(--p);font-size:12px;font-weight:700;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.vb[aria-pressed="true"]{background:var(--p);color:var(--k)}
+.vrow{right:10px;bottom:10px;display:flex;gap:8px;align-items:flex-end}
+.zseg .vb{min-width:52px;min-height:52px;font-size:24px;font-weight:500;line-height:1;padding:0}
+.moodbar{left:10px;right:10px;bottom:62px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.moodbar[hidden]{display:none}.moodbar .vb{min-width:0;padding:0 10px}.moodbar .vb[aria-pressed=true]{background:#C8F52B;color:#0B0B0B;border-color:#C8F52B}.moodbar .mx{color:rgba(247,247,244,.7)}
+.seg{display:flex;gap:0}.seg .vb{border-radius:0;min-width:56px}.seg .vb:first-child{border-radius:10px 0 0 10px}.seg .vb:last-child{border-radius:0 10px 10px 0;border-left:0}
+.hint{left:14px;bottom:22px;margin:0;font-size:12px;color:rgba(247,247,244,.8);pointer-events:none;transition:opacity .28s}
+.skip3d{right:10px;bottom:8px;min-height:40px;display:inline-flex;align-items:center;padding:0 10px;font-size:12px;color:rgba(247,247,244,.85);text-decoration:none}
+.toast{left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);padding:10px 14px;border-radius:10px;background:var(--p);color:var(--k);font-size:14px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .28s,transform .28s cubic-bezier(.2,.7,.2,1)}
+.toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.pick{left:10px;right:10px;bottom:10px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:12px 12px 12px 14px;border-radius:12px;background:var(--p);color:var(--k);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pick[hidden]{display:none}
+.pick b{font-size:15px}
+.pick small{grid-column:1;font-size:12px;color:var(--mute);line-height:1.4}
+.pick em{grid-column:1;font-style:normal;font-weight:700;font-size:13px}
+.pick .pa{grid-column:2;grid-row:1/4;min-height:48px;padding:0 16px;border:0;border-radius:10px;background:var(--k);color:var(--p);font-weight:700;cursor:pointer}
+.pick .px{position:absolute;right:-6px;top:-10px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--p);cursor:pointer}
+.fallback{position:absolute;inset:0;display:none;align-items:flex-end;padding:16px;background:#060607 url(assets/room-poster.jpg) center/cover no-repeat}
+.fallback p{margin:0;background:var(--p);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:500;line-height:1.6}
+
+.panel{padding:14px 14px calc(var(--bar) + 28px)}
+.sec{margin:0 0 22px}
+.sec h2{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:17px;font-weight:900;letter-spacing:-.03em}
+.sec h2 i{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.14em;color:var(--mute)}
+.jump{position:sticky;top:calc(var(--head) + 46svh);z-index:15;display:flex;gap:6px;overflow-x:auto;margin:0 -14px 14px;padding:8px 14px;background:#f7f7f4;border-bottom:1px solid var(--line);scrollbar-width:none}
+.jump::-webkit-scrollbar{display:none}
+.jump a{flex:1 0 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;font-size:13px;font-weight:700;background:#fff}
+.jump a.on{background:var(--k);color:var(--p);border-color:var(--k)}
+
+/* 규모 사다리: 아래에서 위로 쌓이는 5칸 */
+.ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end}
+.ladder button{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:56px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;text-align:left}
+.ladder button:nth-child(2){min-height:64px}.ladder button:nth-child(3){min-height:72px}.ladder button:nth-child(4){min-height:80px}.ladder button:nth-child(5){min-height:88px}
+.ladder b{font-size:13px;font-weight:900;letter-spacing:-.03em;line-height:1.2}
+.ladder span{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--mute)}
+.ladder button[aria-pressed="true"]{background:var(--k);color:var(--p);border-color:var(--k)}
+.ladder button[aria-pressed="true"] span{color:rgba(247,247,244,.7)}
+.lnote{margin:8px 0 0;font-size:12px;line-height:1.55;color:var(--mute)}
+.play{margin-top:10px;width:100%;min-height:48px;border-radius:10px;border:1px solid var(--k);background:transparent;font-weight:700;cursor:pointer}
+
+/* 고르기 격자: 한 화면에 많이, 엄지 크기 */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:3px;min-height:58px;padding:8px 8px 7px;border:1px solid var(--line);border-radius:10px;background:#fff;text-align:left;cursor:pointer;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.c:active{transform:scale(.97)}
+.c b{font-size:13px;font-weight:700;letter-spacing:-.03em;line-height:1.25}
+.c em{font-style:normal;font-size:11px;font-weight:500;color:var(--mute);line-height:1.3}
+.c[aria-pressed="true"]{background:var(--k);color:var(--p);border-color:var(--k)}
+.c[aria-pressed="true"] em{color:rgba(247,247,244,.75)}
+.c[aria-pressed="true"]::after{content:"";position:absolute;right:7px;top:8px;width:8px;height:8px;border-radius:50%;background:var(--p)}
+.c[disabled]{opacity:.38;cursor:not-allowed}
+.c.big{grid-column:span 3}
+.fpp{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.fpp .ft{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fpp .ft b{font-size:13px;font-weight:700}
+.fpp output{font-size:22px;font-weight:900;letter-spacing:-.03em}
+.fpp input{width:100%;height:44px;margin:4px 0 0;accent-color:#0B0B0B}
+.fpp .fl{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.fpp p{margin:8px 0 0;font-size:12px;line-height:1.55}
+.fpp p span{display:block;color:var(--mute)}
+.sub{margin:12px 0 6px;font-size:12px;font-weight:700;color:var(--mute)}
+.ppl{display:grid;grid-template-columns:56px 1fr 56px;gap:6px;align-items:center;margin-top:8px}
+.ppl button{min-height:52px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:22px;font-weight:700;cursor:pointer}
+.ppl output{text-align:center;font-size:24px;font-weight:900;letter-spacing:-.03em}
+.ppl output small{font-size:13px;font-weight:500;margin-left:2px}
+.note{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--mute)}
+details.ven{margin-top:8px}
+details.ven summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border:1px dashed var(--line);border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;list-style:none}
+details.ven summary::-webkit-details-marker{display:none}
+details.ven[open] summary{margin-bottom:6px}
+.vfil{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.vfil::-webkit-scrollbar{display:none}
+.vfil button{flex:0 0 auto;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:#fff;font:inherit;font-size:12px;font-weight:700;color:var(--k);cursor:pointer;white-space:nowrap}
+.vfil button[aria-pressed=true]{background:var(--k);color:#fff;border-color:var(--k)}
+
+#quote{scroll-margin-top:calc(var(--head) + 46svh + 60px)}
+.who{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;margin:14px 0 4px;padding:12px;border-radius:12px;background:var(--k);color:var(--p);text-decoration:none}
+.who img{width:84px;height:104px;object-fit:cover;border-radius:8px;display:block}
+.who small{display:block;font-size:11px;font-weight:700;color:var(--a)}
+.who b{display:block;margin-top:2px;font-size:18px;font-weight:900;letter-spacing:-.03em}
+.who p{margin:4px 0 0;font-size:12px;line-height:1.5;color:rgba(247,247,244,.75)}
+.who u{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;text-decoration:none;border-bottom:1px solid var(--a)}
+.bill{list-style:none;margin:0;padding:0;border-top:1px solid var(--k)}
+.bill li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.bill li b{white-space:nowrap}
+.bill li.tot{font-weight:900;font-size:15px;border-bottom:1px solid var(--k)}
+.f{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0}
+.f label{min-width:0;display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+.f input{width:100%;min-width:0;box-sizing:border-box;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 10px;font:inherit;font-size:16px;background:#fff}
+textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:13px;line-height:1.5;background:#fff}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 18px;border:0;border-radius:12px;background:var(--a);color:var(--k);font-weight:900;font-size:15px;cursor:pointer;text-decoration:none}
+.btn.wide{width:100%;margin-top:10px}
+.alt{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px;margin-top:6px}
+.alt a{min-height:52px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--k);border-radius:12px;font-weight:900;font-size:14px;text-decoration:none;color:var(--k);background:#fff}
+.alt a.kk{background:#FEE500;border-color:#FEE500}
+
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--bar) + env(safe-area-inset-bottom));padding:0 12px env(safe-area-inset-bottom);background:var(--k);color:var(--p)}
+.bar>div{max-width:1680px;height:var(--bar);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sum{min-width:0}
+.sum small{display:block;font-size:11px;color:rgba(247,247,244,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum b{display:block;font-size:clamp(14px,4.3vw,18px);font-weight:900;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media(min-width:900px){
+  /* 12/7 호: 3D 도면은 위, 고르는 칸은 아래 바닥에 넓게 */
+  .app{grid-template-columns:minmax(0,1fr)}
+  .view,.view.big{order:1;height:58vh;min-height:380px}
+  .panel{order:2;padding:0 24px calc(var(--bar) + 30px);display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:0 28px;align-items:start}
+  .panel>.jump{grid-column:1/-1;top:calc(var(--head) + 58vh);margin:0 -24px 16px;padding:8px 24px}
+  .panel>#quote{grid-column:1/-1;max-width:760px}
+  #quote{scroll-margin-top:calc(var(--head) + 58vh + 60px)}
+  .ttl b{font-size:24px}.ttl{left:20px;top:18px}
+  .bigbtn{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:380px){.menu a:nth-child(3){display:none}.menu a,.dm{white-space:nowrap}}
+.menu a{white-space:nowrap}
+</style>
+</head>
+<body>
+<header><nav>
+<a class="logo" href="index.html" aria-label="낙원동산 홈"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="12" cy="15" r="11" fill="#0B0B0B"/><circle cx="17" cy="10" r="8" fill="#C8F52B"/></svg><b>낙원동산</b></a>
+<div class="menu"><a href="index.html">처음</a><a href="room.html" aria-current="page">3D</a><a class="hide-s" href="https://claude.ai/artifact/FTY4gqGLHumvqfNE8eMnDG" target="_blank" rel="noopener">전체 사이트</a><a class="dm" href="https://ig.me/m/groundheaven.busan" target="_blank" rel="noopener">DM 문의</a></div>
+</nav></header>
+
+<main class="app">
+<section class="view" id="view" aria-label="3D 세팅룸">
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="ov ttl" aria-live="polite"><b id="ttl">작은 조합부터 페스티벌까지</b><span id="ttlSub">아래에서 고르면 3D로 쌓여요</span></div>
+<div class="ov vbtns"><button type="button" class="vb" id="viewBtn" aria-pressed="false">위에서 보기</button><div class="seg" role="group" aria-label="낮 밤"><button type="button" class="vb" data-tod="day">낮</button><button type="button" class="vb" data-tod="night">밤</button></div><div class="seg" role="group" aria-label="영상 분위기"><button type="button" class="vb" data-vis="berlin">레이브</button><button type="button" class="vb" data-vis="unicorn">귀여운</button></div></div>
+<div class="ov vrow"><div class="seg zseg" role="group" aria-label="확대 축소"><button type="button" class="vb" id="zOut" aria-label="멀리서 보기">−</button><button type="button" class="vb" id="zIn" aria-label="가까이 보기">+</button></div><button type="button" class="vb" id="snd" aria-pressed="false" aria-controls="moodbar">무드 음악</button><button type="button" class="vb bigbtn" id="bigBtn" aria-pressed="false">크게</button></div>
+<div class="ov moodbar" id="moodbar" hidden role="group" aria-label="무드 고르기"><button type="button" class="vb" data-mood="house">하우스</button><button type="button" class="vb" data-mood="techno">테크노</button><button type="button" class="vb" data-mood="lounge">재즈 라운지</button><button type="button" class="vb" data-mood="strings">웨딩 스트링</button><button type="button" class="vb mx" id="moodOff">끄기</button></div>
+<p class="ov hint" id="hint">끌어서 돌려 보기</p>
+<div class="ov toast" id="toast" role="status"></div>
+<div class="ov pick" id="pick" hidden role="dialog" aria-label="장비"><b id="pickName"></b><small id="pickNote"></small><em id="pickPr"></em><button type="button" class="pa" id="pickBtn">담기</button><button type="button" class="px" id="pickX" aria-label="닫기">×</button></div>
+<div class="fallback" id="fallback"><p>이 기기에선 3D를 띄울 수 없어요. 아래에서 고르면 견적은 그대로 만들어져요.</p></div>
+</section>
+
+<div class="panel" id="choose">
+<nav class="jump" id="jump" aria-label="바로 가기"><a href="#g-scale">규모</a><a href="#g-space">공간</a><a href="#g-sound">무대·빛</a><a href="#g-map">영상·매핑</a><a href="#quote">견적</a></nav>
+
+<section class="sec" id="g-scale">
+<h2>규모부터 골라요<i>SCALE</i></h2>
+<div class="ladder" id="ladder"></div>
+<p class="lnote" id="lnote">한 칸씩 올라갈수록 무대가 쌓여요. 고른 뒤에 아래에서 빼거나 더해도 돼요.</p>
+<button type="button" class="play" id="play">처음부터 끝까지 쌓아 보기</button>
+<p class="sub">행사 종류로 시작하기</p>
+<div class="grid" id="events"></div>
+</section>
+
+<section class="sec" id="g-space"><h2>어디서, 몇 명<i>SPACE</i></h2><div class="grid" id="spaces"></div>
+<div class="ppl"><button type="button" data-d="-1" aria-label="인원 줄이기">−</button><output id="pplOut">120<small>명</small></output><button type="button" data-d="1" aria-label="인원 늘리기">+</button></div>
+<details class="ven"><summary>부산 실제 공간 145곳에서 고르기 <span>↓</span></summary><div class="vfil" id="vfil" role="group" aria-label="공간 종류"></div><div class="grid two" id="venues"></div><p class="note">공개된 대관 정보 기준(11/30 조사)이에요. 제휴 베뉴가 아니고, 대관 조건은 저희가 대신 알아봐 드려요.</p></details>
+</section>
+
+<section class="sec" id="g-sound"><h2>소리와 무대<i>SOUND · STAGE</i></h2><div class="grid" id="gSound"></div><p class="sub">금액이 안 적힌 건 견적 문의예요</p></section>
+<section class="sec" id="g-light"><h2>빛<i>LIGHT</i></h2><div class="grid" id="gLight"></div><p class="sub">금액이 안 적힌 건 견적 문의예요</p><p class="sub">조명·레이저 위치</p><div class="grid two" id="gLpos"></div></section>
+<section class="sec" id="g-rent"><h2>의자 · 테이블 · 전기<i>SEATS · POWER</i></h2><div class="grid" id="gRent"></div><p class="sub">의자 · 테이블은 낙원동산이 대신 구해 드려요 · 모두 견적 문의</p></section>
+<section class="sec" id="g-event"><h2>행사 세팅<i>CEREMONY · EVENT</i></h2><div class="grid" id="gEvent"></div><p class="sub">오픈식·기공식·시상식·돌잔치까지 · 견적 문의</p></section>
+<section class="sec" id="g-food"><h2>식사<i>FOOD · CATERING</i></h2><div class="grid two" id="gFood"></div><div class="fpp" id="fppBox"><div class="ft"><b>1인 식사 금액</b><output id="fppOut">30,000원</output></div><input type="range" id="fpp" min="30000" max="100000" step="5000" value="30000" aria-label="1인 식사 금액"><div class="fl"><span>3만</span><span>5만</span><span>7만</span><span>10만</span></div><p id="fppTxt"></p></div><p class="sub">더하기</p><div class="grid" id="gFoodAdd"></div><p class="sub">금액을 올리면 3D 테이블 위 음식이 더 쌓여요 · 구성은 예시, 메뉴는 상담 때 확정</p></section>
+<section class="sec" id="g-map"><h2>영상과 매핑<i>VIDEO · MAPPING</i></h2><div class="grid" id="gVideo"></div>
+<p class="sub">매핑은 어디에 쏠까요 · LED와 따로, 견적 문의</p><div class="grid" id="gMap"></div>
+<p class="sub">영상 분위기 · LED, 매핑, 사람 옷이 같이 바뀌어요</p><div class="grid two" id="gVis"></div>
+<p class="note">매핑은 벽에만 하는 게 아니에요. 산 능선, 바닥, 바다 위 물안개 스크린, 건물 외벽까지 디렉터가 공간을 보고 정해요.</p></section>
+<section class="sec" id="g-care"><h2>어디까지 맡길까요<i>DIRECTING</i></h2><div class="grid" id="gCare"></div>
+<p class="note">금액은 1일 시작가예요 · VAT 기준 확인 중. 견적 문의 항목은 규모를 보고 인스타 DM으로 알려 드려요.</p></section>
+
+<section class="sec" id="quote"><h2>내역서와 견적 요청<i>QUOTE</i></h2>
+<ul class="bill" id="bill"></ul>
+<a class="who" href="https://claude.ai/artifact/Kc4FesbsuHpDhcxQbvJXbg" target="_blank" rel="noopener"><img src="assets/director-minho.jpg" alt="디제이 부스에 선 크리에이티브 디렉터 김민호" loading="lazy"><div><small>이 구성을 맡을 사람 · 진행 (주)어썸패밀리</small><b>크리에이티브 디렉터 <span class="dname">김민호</span></b><p>2011년부터 행사 기획·운영 · 부산국제영화제 VIP 행사 · 콘크리트 정글 · 부산시립미술관 뮤지엄 나잇</p><u>지난 작업 보기 ↗</u></div></a>
+<p class="note">고르신 내역 그대로 DM 주시면 디렉터가 직접 보고 답드려요.</p>
+<div class="f"><label>행사 날짜<input type="date" id="qDate"></label><label>장소<input type="text" id="qPlace" placeholder="예: 다대포" autocomplete="off"></label></div>
+<textarea id="qOut" readonly aria-label="요청문"></textarea>
+<button type="button" class="btn wide" id="copy">요청문 복사하고 DM 열기</button>
+<div class="alt" id="alt"></div>
+<p class="note">요청문은 복사돼요. 편한 곳에 붙여 넣고 보내면 끝이에요.<br>전화 010-9328-0295 · outputbusan@gmail.com · 진행 (주)어썸패밀리 · 크리에이티브 디렉터 김민호</p>
+</section>
+</div>
+</main>
+
+<div class="bar"><div><div class="sum"><small id="sumLine">규모를 고르면 대략 금액이 나와요</small><b id="total">0원</b></div><a class="btn" id="cta" href="#quote">견적 요청</a></div></div>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/three-fx.js"></script>
+<script src="vendor/room-scene.js"></script>
+<script src="vendor/nkmood.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var won = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; };
+  var Q = '견적 문의';
+  /* 가격: 사이트에 이미 공개된 시작가만. 근거 없는 금액은 0 = 견적 문의 · 인스타 DM */
+  var ITEMS = {
+    small: { n: '스피커 세트', d: '150명까지 · 무선마이크', p: 550000 },
+    large: { n: '행사 음향', d: '라인어레이 · 서브 · 오퍼레이터', p: 3000000 },
+    dj: { n: 'DJ 부스', d: 'DJ 장비 · 테이블', p: 350000 },
+    band: { n: '밴드 백라인', d: '드럼 · 앰프', p: 450000 },
+    vocal: { n: '보컬 공연', d: '가수 · 무선 마이크 · 모니터 스피커', p: 0 },
+    stage_s: { n: '소형 단상', d: 'DJ · 스피치', p: 550000 },
+    stage_m: { n: '중형 무대', d: '계단 포함', p: 800000 },
+    stage_l: { n: '대형 무대', d: '계단 · 난간', p: 1700000 },
+    truss_gate: { n: '문형 트러스', d: '기둥 2 + 상부', p: 350000 },
+    truss_box: { n: '사각 트러스', d: '사방 프레임', p: 700000 },
+    fest: { n: '페스티벌 무대 건설', d: '지붕 · 윙 LED · PA · FOH · 불기둥', ex: '규모에 따라 수억 원대', p: 0, xl: 1 },
+    mega: { n: '초대형 페스티벌 확장', d: '사이드 스테이지 2 · 서치라이트 · 불꽃 · 드론쇼', p: 0 },
+    rwed: { n: '레이브인럽 웨딩 세트', d: '트러스 15×15×8 · 데이베드 · 버진로드', p: 0 },
+    light: { n: '무대조명 세트', d: '무빙 · 워시 · 콘솔', p: 2000000 },
+    haze: { n: '스트로브·헤이즈', d: '빛줄기가 보여요', p: 200000 },
+    rig: { n: '대형 조명 리그', d: '무빙 24 · 블라인더 · 레이저', ex: '2~3천만 원부터', p: 0, xl: 1 },
+    laser: { n: '레이저쇼', d: '무대 레이저 8 · 관객 위 터널 · 하늘 빔', p: 0 },
+    car: { n: '무대차량', d: '야외 전용', p: 3000000 },
+    tech: { n: '테크니션', d: '1인 1일', p: 350000 },
+    intercom: { n: '인터컴', d: '스태프 무선 교신', p: 0 },
+    interp: { n: '통역 부스', d: '부스 · 수신기', p: 0 },
+    linearr: { n: '라인어레이 L·R', d: '12" 플라잉 · 큰 행사', p: 0 },
+    mover: { n: '무빙·컬러 조명 4', d: '스탠드형 · 양옆', p: 0 },
+    monitor: { n: '무대 모니터', d: '공연자용 웨지', p: 0 },
+    podium: { n: '단상', d: '나무 · 아크릴', p: 0 },
+    tv: { n: 'TV 스탠드 2', d: '32~85인치', p: 0 },
+    lounge: { n: '라운지 소파', d: '소파 · 빈백', p: 0 },
+    standt: { n: '스탠딩 테이블', d: '하이 테이블 3', p: 0 },
+    bar: { n: '음료 바', d: '냉장고 · 쇼케이스', p: 0 },
+    showcase: { n: '쇼케이스', d: '팝업 · 전시', p: 0 },
+    banner: { n: '입구 배너', d: 'X배너 · 거치대', p: 0 },
+    plants: { n: '플랜트 장식', d: '그린 박스', p: 0 },
+    cherry: { n: '벚꽃나무', d: '실내 장식', p: 0 },
+    para: { n: '파라솔존', d: '야외 테이블', p: 0 },
+    wc: { n: '간이화장실', d: '야외 · 장시간', p: 0 },
+    rows: { n: '객석 의자 줄', d: '7줄 · 가운데 통로', p: 0 },
+    school: { n: '강의식 책상', d: '세미나 · 설명회', p: 0 },
+    round: { n: '원형 테이블 연회', d: '8테이블 · 의자 6', p: 0 },
+    ribbon: { n: '테이프 커팅 세트', d: '리본 · 가위 · 장갑', p: 0 },
+    shovel: { n: '시삽 세트', d: '기공식 · 착공식', p: 0 },
+    award: { n: '시상대 · 트로피', d: '1·2·3위', p: 0 },
+    carpet: { n: '레드카펫', d: '입장 · 시상식', p: 0 },
+    recep: { n: '접수 데스크', d: '명찰 · 방명록', p: 0 },
+    wreath: { n: '축하 화환', d: '입구 양옆', p: 0 },
+    arch: { n: '풍선 아치', d: '입구 · 포토', p: 0 },
+    booth: { n: '포토부스', d: '네컷 · 키링 · 현장 인화', p: 0 },
+    pwall: { n: '포토월', d: '로고 배경', p: 0 },
+    dol: { n: '돌상 세트', d: '돌잡이 · 배경', p: 0 },
+    market: { n: '마켓 부스 6동', d: '플리마켓 · 3×3', p: 0 },
+    track: { n: '운동장 라인', d: '줄다리기 · 깃발', p: 0 },
+    tset30: { n: '30명 세트', d: '8인 원탁 4 · 의자 32', p: 0 },
+    tset50: { n: '50명 세트', d: '10인 원탁 5 · 의자 50', p: 0 },
+    tset100: { n: '100명 세트', d: '10인 원탁 10 · 의자 100', p: 0 },
+    tset200: { n: '200명 세트', d: '10인 원탁 20 · 의자 200', p: 0 },
+    ftent: { n: '몽골텐트 존', d: '페스티벌 · 푸드 · 부스 · 대행', p: 0 },
+    shade: { n: '그늘막 · 쉐이드', d: '야외 휴식존 · 대행', p: 0 },
+    gen: { n: '발전기', d: '7kW 30대 · 8kW · 4kW', p: 0 },
+    chairs: { n: '의자', d: '접의자 · 스타킹 · 의전용 등 10종 · 대행', p: 0 },
+    tables: { n: '테이블', d: '듀라 · 사각 · 원탁 · 교자상 · 대행', p: 0 },
+    tent: { n: '몽골텐트', d: '3×3 · 대행', p: 0 },
+    led: { n: 'LED 스크린', d: '3mm · 송출 장비', p: 1300000 },
+    projector: { n: '빔프로젝터', d: '4,000~20,000안시 · 운용 기사', p: 400000 },
+    laptop: { n: '매핑 노트북', d: '정품 매핑 소프트웨어', p: 100000 },
+    mapop: { n: '매핑 오퍼레이터', d: '반일 · 음악에 맞춰', p: 200000 },
+    conf: { n: '회의 마이크', d: '좌석마다 델리게이션 · 대행', p: 0 },
+    office: { n: '사무가구', d: '책상 · 회의 테이블 · 파티션 · 대행', p: 0 },
+    props: { n: '이벤트 소품', d: '인형탈 · 골든벨 · 추첨함 · 대행', p: 0 },
+    food_stand: { n: '스탠딩 뷔페', d: '서서 즐기는 뷔페 · 칵테일 테이블', p: 0 },
+    food_serve: { n: '코스 요리식', d: '자리로 한 코스씩 서빙', p: 0 },
+    food_sitbuf: { n: '뷔페식', d: '원탁에 앉아 · 뷔페 라인', p: 0 },
+    food_wine: { n: '와인 핑거푸드', d: '가볍게 · 스탠딩 테이블 · 와인 바', p: 0 },
+    fstyle: { n: '테이블 스타일링', d: '꽃 · 식기 · 색 맞춤', p: 0 },
+    fdessert: { n: '디저트 테이블', d: '케이크 · 다과', p: 0 },
+    fbox: { n: '단체 도시락', d: '한식 · 비건 · 돌잔치 포장', p: 0 },
+    fdrink: { n: '웰컴 드링크', d: '입구 음료 테이블', p: 0 },
+    fstaff: { n: '서빙 스태프', d: '음식 · 음료 담당', p: 0 }
+  };
+  var FOODK = ['fstyle', 'fdessert', 'fbox', 'fdrink', 'fstaff'];
+  /* 12/7 호: 식사 1인 3만~10만 원, 금액 오를수록 음식이 위로 쌓임. 구성은 예시 */
+  function fLvl(v) { return v < 45000 ? 1 : v < 65000 ? 2 : v < 85000 ? 3 : 4; }
+  var FMENU = {
+    serve: ['3코스 · 전채 · 메인 · 디저트', '4코스 · 수프가 더해져요', '5코스 · 생선 요리가 더해져요', '6코스 · 생선과 고기 메인 둘 다'],
+    sitbuf: ['한식 · 양식 기본 뷔페', '회 · 초밥 코너가 더해져요', '즉석 스테이크 코너가 더해져요', '호텔식 디저트 코너까지'],
+    stand: ['한입 요리 · 기본 뷔페', '회 · 초밥 코너가 더해져요', '즉석 스테이크 코너가 더해져요', '호텔식 디저트 코너까지'],
+    wine: ['핑거푸드 · 치즈', '+ 샤퀴테리 · 카나페', '+ 즉석 요리 한 가지', '+ 디저트 바까지']
+  };
+  /* 12/7 호 규칙: 견적 문의는 묶음 단위로만 */
+  var GUESTK = ['tset30', 'tset50', 'tset100', 'tset200', 'chairs', 'tables', 'gen', 'tent', 'ftent', 'shade', 'para', 'wc', 'standt', 'lounge', 'bar', 'podium', 'tv', 'showcase', 'banner', 'plants', 'cherry', 'conf', 'office', 'props', 'rows', 'school', 'round', 'ribbon', 'shovel', 'award', 'carpet', 'recep', 'wreath', 'arch', 'booth', 'pwall', 'dol', 'market', 'track'];
+  function qGroup(k) { return /^f(style|dessert|box|drink|staff)$/.test(k) ? 'food' : GUESTK.indexOf(k) >= 0 ? 'guest' : 'gear'; }
+  var QG = { guest: '손님 맞이 · 비품', gear: '장비 더하기', food: '식사 더하기' };
+  var FNAME = { serve: '코스 요리식', sitbuf: '뷔페식', stand: '스탠딩 뷔페', wine: '와인 핑거푸드' };
+  var MAPS = { none: '안 함', wall: '벽', floor: '바닥', mountain: '산', sea: '바다', facade: '건물 외벽' };
+  var MAPNOTE = { none: '', wall: '양옆 벽 전체', floor: '사람 발밑', mountain: '능선 전체 · 야외', sea: '수면 + 물안개 · 해변', facade: '건물 한 면 · 야외' };
+  var SPACES = { hall: '실내 홀', rooftop: '루프탑', beach: '해변', plaza: '야외 광장', field: '페스티벌 부지' };
+  var SPNOTE = { hall: '창고형 · 지하', rooftop: '도시 야경', beach: '바다 앞', plaza: '잔디 · 광장', field: '수천 명 · 야외' };
+  var TIERS = { none: ['장비만', '진행은 직접'], plan: ['디렉팅 맡기기', '기획 · 연출 총괄'], onsite: ['현장까지 맡기기', '감독 · 운영 팀까지'] };
+  var DELIVERY = 450000;
+  var DIRECT = 3000000; /* 12/7 호: 기업 판 디렉팅 300만 원부터 */
+  var VENUES = [
+    { n: '컴피팔레트 부산', a: '서면 전포 · 지하 60평', f: '대관료 확인 후 안내', sp: 'hall', p: 120 },
+    { n: '포디움다이브', a: '광안리 · 지하 170~200평', f: '대관료 확인 후 안내', sp: 'hall', p: 300 },
+    { n: '파라다이스 호텔 그랜드볼룸', a: '해운대 · 최대 800명', f: '호텔 견적', sp: 'hall', p: 400 },
+    { n: '파크 하얏트 부산 볼룸', a: '마린시티', f: '호텔 견적', sp: 'hall', p: 150 },
+    { n: '호텔엠비언스', a: '기장 · 정원 90명', f: '대관료 협의', sp: 'rooftop', p: 120 },
+    { n: '광안리 해변', a: '광안대교 앞', f: '구청 사용 허가 필요', sp: 'beach', p: 300 },
+    { n: 'F1963 석천홀 · 중정', a: '망미 · 옛 와이어 공장', f: '대관료 협의', sp: 'hall', p: 300 },
+    { n: '영화의전당 야외극장', a: '센텀 · 4,000석', f: '조건 확인 중', sp: 'plaza', p: 800 },
+    { n: '부산시민공원 잔디광장', a: '부산진구', f: '조건 확인 중', sp: 'plaza', p: 500 },
+    { n: '패닉룸', a: '서면 · 테크노 클럽', f: '대관 확인 중', sp: 'hall', p: 150 },
+    { n: '유리겔라', a: '전포 · 지하 레이브', f: '조건 확인 중', sp: 'hall', p: 80 },
+    { n: '아웃풋', a: '서면 · 하우스 · 테크노', f: '대관 확인 중', sp: 'hall', p: 200 },
+    { n: 'MELT BUSAN', a: '센텀 · 몰입형 음향', f: '대관 확인 중', sp: 'hall', p: 200 },
+    { n: '민락수변공원', a: '바다 앞 광장 · 1만 평', f: '구청 사용 허가 필요', sp: 'beach', p: 1000 },
+    { n: '일산수지', a: '사상 · 공장 예술공간', f: '조건 확인 중', sp: 'hall', p: 300 },
+    { n: '더베이101', a: '동백섬 · 루프101', f: '대관료 협의', sp: 'rooftop', p: 300 },
+    { n: '스페이스 원지', a: '영도 · 300평 항구 뷰', f: '조건 확인 중', sp: 'hall', p: 200 }
+  ];
+  var VEN_ALL = [["BNT아트컨벤션","강서구","wed","인원 확인 필요","hall",200],["골든웨딩타운","금정구","wed","인원 확인 필요","hall",200],["루모스가든","기장군","wed","인원 확인 필요","hall",200],["파티더풀문","기장군","wed","인원 확인 필요","hall",200],["누리아라웨딩뷔페","남구","wed","인원 확인 필요","hall",200],["더S웨딩홀","남구","wed","인원 확인 필요","hall",200],["뉴축복웨딩홀","동구","wed","인원 확인 필요","hall",200],["더위드웨딩홀","동구","wed","인원 확인 필요","hall",200],["디엘웨딩홀","동구","wed","인원 확인 필요","hall",200],["오페라프리마","동구","wed","인원 확인 필요","hall",200],["우리컨벤션웨딩홀","동구","wed","인원 확인 필요","hall",200],["웨딩아레나컨벤션홀","동구","wed","인원 확인 필요","hall",200],["하버웨딩홀뷔페","동구","wed","인원 확인 필요","hall",200],["W스퀘어웨딩홀","부산진구","wed","인원 확인 필요","hall",200],["W웨딩시티","부산진구","wed","인원 확인 필요","hall",200],["대도컨벤션홀","부산진구","wed","인원 확인 필요","hall",200],["더펄웨딩홀","부산진구","wed","인원 확인 필요","hall",200],["라온웨딩홀","부산진구","wed","인원 확인 필요","hall",200],["롯데갤러리움웨딩홀","부산진구","wed","인원 확인 필요","hall",200],["사학연금S웨딩홀","부산진구","wed","인원 확인 필요","hall",200],["이리스웨딩앤뷔페","부산진구","wed","인원 확인 필요","hall",200],["캔들웨딩홀","부산진구","wed","인원 확인 필요","hall",200],["헤리움웨딩홀","부산진구","wed","인원 확인 필요","hall",200],["르네상스웨딩홀","사상구","wed","인원 확인 필요","hall",200],["호메르스호텔웨딩홀","수영구","wed","인원 확인 필요","hall",200],["HJ컨벤션센터 부산점","연제구","wed","인원 확인 필요","hall",200],["K웨딩홀","연제구","wed","인원 확인 필요","hall",200],["W웨딩 국민연금홀","연제구","wed","인원 확인 필요","hall",200],["다비다웨딩홀","연제구","wed","인원 확인 필요","hall",200],["목화웨딩컨벤션","연제구","wed","인원 확인 필요","hall",200],["아시아드시티웨딩홀","연제구","wed","인원 확인 필요","hall",200],["제니스웨딩홀","연제구","wed","인원 확인 필요","hall",200],["해암웨딩홀","연제구","wed","인원 확인 필요","hall",200],["목장원 오필로스가든","영도구","wed","인원 확인 필요","hall",200],["부산관광호텔 웨딩홀","중구","wed","인원 확인 필요","hall",200],["W웨딩 벡스코지점","해운대구","wed","인원 확인 필요","hall",200],["그랜드블랑","해운대구","wed","인원 확인 필요","hall",200],["그린나래호텔 웨딩홀&뷔페","해운대구","wed","인원 확인 필요","hall",200],["마리나컨벤션웨딩홀","해운대구","wed","인원 확인 필요","hall",200],["센텀사이언스파크 컨벤션홀","해운대구","wed","인원 확인 필요","hall",200],["센텀프리미어호텔 웨딩홀","해운대구","wed","인원 확인 필요","hall",200],["팔레드시즈 웨딩홀","해운대구","wed","인원 확인 필요","hall",200],["빌라쥬 드 아난티","기장군","hotel","인원 확인 필요","hall",200],["아난티 코브","기장군","hotel","인원 확인 필요","hall",200],["힐튼 부산 (웨딩 채플·오션 가든)","기장군","hotel","인원 확인 필요","hall",200],["라마다 앙코르 부산역","동구","hotel","인원 확인 필요","hall",200],["아스티호텔 부산역","동구","hotel","인원 확인 필요","hall",200],["센트럴세븐호텔 서면","부산진구","hotel","인원 확인 필요","hall",200],["그랩더오션 송도호텔","서구","hotel","인원 확인 필요","hall",200],["페어필드 바이 메리어트 부산 송도비치","서구","hotel","인원 확인 필요","hall",200],["라마다 앙코르 해운대","해운대구","hotel","인원 확인 필요","hall",200],["베스트웨스턴 해운대호텔","해운대구","hotel","최대 10명(프라이빗 다이닝)","hall",20],["센텀프리머스호텔","해운대구","hotel","인원 확인 필요","hall",200],["씨클라우드 호텔","해운대구","hotel","최대 120명","hall",120],["이비스 앰배서더 부산 해운대","해운대구","hotel","인원 확인 필요","hall",200],["페어필드 바이 메리어트 부산","해운대구","hotel","최대 50명","hall",50],["한화리조트 해운대","해운대구","hotel","인원 확인 필요","hall",200],["해운대그랜드호텔","해운대구","hotel","최대 1,500명(그랜드볼룸)","hall",1500],["해운대센텀호텔","해운대구","hotel","인원 확인 필요","hall",200],["AG405 호텔","","hotel","인원 확인 필요","hall",200],["그랜드 조선 부산","해운대구","hotel","인원 확인 필요","hall",200],["더 웨스턴 부산","","hotel","인원 확인 필요","hall",200],["라발스 호텔","영도구","hotel","인원 확인 필요","hall",200],["롯데호텔 부산","부산진구","hotel","인원 확인 필요","hall",200],["부산 비즈니스 호텔","","hotel","인원 확인 필요","hall",200],["시그니엘 부산","해운대구","hotel","인원 확인 필요","hall",200],["신라스테이 서부산","","hotel","인원 확인 필요","hall",200],["아난티 앳 부산 빌라쥬","","hotel","인원 확인 필요","hall",200],["아르반시티호텔","","hotel","인원 확인 필요","hall",200],["아바니 센트럴 부산","","hotel","인원 확인 필요","hall",200],["웨스틴 조선 부산","해운대구","hotel","인원 확인 필요","hall",200],["윈덤 그랜드 부산","","hotel","인원 확인 필요","hall",200],["코모도 호텔 부산","","hotel","인원 확인 필요","hall",200],["크라운하버호텔 부산","","hotel","인원 확인 필요","hall",200],["호텔 아쿠아펠리스","수영구","hotel","인원 확인 필요","hall",200],["호텔농심","","hotel","인원 확인 필요","hall",200],["스튜디오다방 50평 파티룸","금정구","party","최대 20명","hall",20],["시네마 파라다이스","금정구","party","최대 60명","hall",60],["바로 결제 만나요 부산 파티룸","동구","party","최대 20명","hall",20],["부산역 파티룸 게스트하우스코리아","동구","party","최대 12명","hall",20],["북항비즈니스라운지","동구","party","최대 16명","hall",20],["NEW 게임파티룸 부산 서면","부산진구","party","최대 30명","hall",30],["모노리 파티룸","부산진구","party","최대 30명","hall",30],["무드베이스 서면 파티룸","부산진구","party","최대 30명","hall",30],["부산 401 퍼센트","부산진구","party","최대 30명","hall",30],["사이공간 전포","부산진구","party","최대 10명","hall",20],["서면 공유 단독사용 세미나 파티","부산진구","party","최대 50명","hall",50],["서면 파티룸 모닥","부산진구","party","최대 16명","hall",20],["스페이스051 파티룸 서면점","부산진구","party","최대 55명","hall",60],["썸하우스 서면파티룸","부산진구","party","최대 50~60명","hall",60],["아몰드 스페이스","부산진구","party","최대 60명","hall",60],["어보브","부산진구","party","최대 12명","hall",20],["언더그라운드전포 파티룸","부산진구","party","최대 20명","hall",20],["하이브 파티룸 서면","부산진구","party","최대 50명","hall",50],["헤베스라운지","부산진구","party","A룸 25~50인","hall",50],["제이홀릭스 파티룸","부산진구","party","인원 확인 필요","hall",30],["원더러스트 테이블","금정구","cafe","1층 20명·2층 30명","hall",30],["하업트","부산진구","cafe","인원 확인 필요","hall",60],["꿀꺽하우스","수영구","cafe","최대 40명","hall",40],["홈커밍랩","수영구","cafe","10~20명","hall",20],["피아크 P.ARK","영도구","cafe","인원 확인 필요","hall",60],["카페이네이티드","중구","cafe","30명","hall",30],["카린","해운대구","cafe","50명","hall",50],["프루터리 포레스트","해운대구","cafe","전체 200명","hall",200],["금정문화회관","금정구","pub","인원 확인 필요","hall",400],["남구청 대강당","남구","pub","인원 확인 필요","hall",400],["부산문화회관","남구","pub","대극장 1,409석 · 중극장 777석…","hall",1400],["동구청 대강당","동구","pub","인원 확인 필요","hall",400],["부산시민회관","동구","pub","대극장 1,616석 · 소극장 387석…","hall",1600],["을숙도문화회관","사하구","pub","대공연장 · 소공연장 · 다목적홀 · …","hall",400],["서구청 신관동 웨딩홀","서구","pub","인원 확인 필요","hall",400],["서구청 회의실·다목적홀","서구","pub","서구청 본관 대회의실(다목적실) 100…","hall",100],["영도문화예술회관","영도구","pub","인원 확인 필요","hall",400],["해운대문화회관","해운대구","pub","제1전시실 35 · 제2전시실 · 회의…","hall",400],["부산 가덕 카라글램핑","강서구","out","인원 확인 필요","plaza",300],["부산 더무빙카라반","기장군","out","인원 확인 필요","plaza",300],["부산 지오클럽","기장군","out","인원 확인 필요","plaza",300],["부산카라반파크","기장군","out","인원 확인 필요","plaza",300],["삼락생태공원 오토캠핑장","사상구","out","인원 확인 필요","plaza",300],["마리나 오토캠핑장","","out","인원 확인 필요","plaza",300],["3면 호리존 스튜디오(숨고 등록)","금정구","etc","인원 확인 필요","hall",100],["버터스페이스","","etc","인원 확인 필요","hall",100],["스튜디오 올람","","etc","인원 확인 필요","hall",100],["우븐스튜디오","","etc","인원 확인 필요","hall",100],["파인미디어스튜디오","","etc","인원 확인 필요","hall",100],["후루공간","","etc","인원 확인 필요","hall",100],["벡스코(BEXCO)","해운대구","pub","좌석 4,002","hall",400],["부산일보 강당","동구","etc","부산일보 대강당 300석(이동식) · …","hall",300]];
+  VEN_ALL.forEach(function (r) { VENUES.push({ n: r[0], a: (r[1] ? r[1] + ' · ' : '') + r[3], f: '대관 조건 확인 필요', sp: r[4], p: r[5], t: r[2] }); });
+  var VF = { rec: '추천', wed: '웨딩홀', hotel: '호텔', party: '파티룸', cafe: '카페·갤러리', pub: '공공·컨벤션', out: '야외', etc: '스튜디오·기타' }, vf = 'rec';
+  var S = { space: 'hall', people: 120, food: '', fpp: 30000, conf: false, office: false, props: false, fstyle: false, fdessert: false, fbox: false, fdrink: false, fstaff: false, sound: 'none', dj: false, band: false, vocal: false, stage: false, stageSize: 'm', truss: 'none', fest: false, mega: false, rwed: false, laser: false, light: false, haze: false, rig: false, car: false, tech: false, intercom: false, interp: false, gen: false, chairs: false, tables: false, tent: false, linearr: false, mover: false, monitor: false, podium: false, tv: false, lounge: false, standt: false, bar: false, showcase: false, banner: false, plants: false, cherry: false, para: false, wc: false, ftent: false, shade: false, tset30: false, tset50: false, tset100: false, tset200: false, rows: false, school: false, round: false, ribbon: false, shovel: false, award: false, carpet: false, recep: false, wreath: false, arch: false, booth: false, pwall: false, dol: false, market: false, track: false, day: true, led: false, projector: false, laptop: false, mapop: false, mapping: 'none', mapAll: false, vis: 'berlin', lpos: 'front', tier: 'none', delivery: false, venue: 0 };
+  var BLANK = JSON.parse(JSON.stringify(S));
+  var SCALES = [
+    { id: 1, n: '조금씩', t: '작은 조합', sub: 'DJ 조금 · 바닥 매핑 조금 · 헤이즈', s: { space: 'hall', people: 60, sound: 'small', dj: true, haze: true, mapping: 'floor', laptop: true, delivery: true }, f: { az: 0.45, pol: 1.5, rad: 11, x: 0, y: 1.6, z: 0 } },
+    { id: 2, n: '파티', t: '파티', sub: '조명 켜고, 벽 전체에 매핑', s: { space: 'hall', people: 150, sound: 'small', dj: true, light: true, haze: true, truss: 'gate', mapping: 'wall', laptop: true, delivery: true }, f: { az: 0.55, pol: 1.52, rad: 15, x: 0, y: 2.8, z: -1 } },
+    { id: 3, n: '행사', t: '행사', sub: '무대 · LED · 행사 음향', s: { space: 'hall', people: 300, sound: 'large', dj: true, stage: true, stageSize: 'm', truss: 'box', led: true, light: true, haze: true, tech: true, tier: 'onsite', delivery: true }, f: { az: 0.3, pol: 1.52, rad: 17, x: 0, y: 3, z: -3 } },
+    { id: 4, n: '대형 연출', t: '대형 연출', sub: '대형 조명 리그 · 건물 외벽 매핑 · 800명', s: { space: 'plaza', people: 800, sound: 'large', dj: true, stage: true, stageSize: 'l', truss: 'box', led: true, light: true, haze: true, rig: true, laser: true, mapping: 'facade', laptop: true, mapop: true, tech: true, intercom: true, tier: 'onsite', delivery: true }, f: { az: 0.35, pol: 1.5, rad: 28, x: 0, y: 6, z: -6 } },
+    { id: 5, n: '페스티벌', t: '세계 최대급 페스티벌', sub: '메인 + 사이드 무대 · 레이저 · 불꽃 · 드론쇼 · 50,000명', s: { space: 'field', people: 50000, laser: true, mega: true, sound: 'large', dj: true, band: true, light: true, haze: true, rig: true, fest: true, ftent: true, shade: true, wc: true, gen: true, mapping: 'mountain', mapAll: true, laptop: true, mapop: true, tech: true, intercom: true, tier: 'onsite', delivery: true }, f: { az: 0.3, pol: 1.4, rad: 72, x: 0, y: 14, z: -10 } }
+  ];
+  var EVENTS = {
+    corp_full: { n: '기업 풀패키지 · 100명', d: '음향 · 조명 · 식사 · 디렉팅 (무대·LED는 더하기)', s: { people: 100, sound: 'large', light: true, food: 'serve', fstyle: true, fdrink: true, fdessert: true, fstaff: true, tset100: true, podium: true, pwall: true, recep: true, booth: true, tier: 'plan' } },
+    ye_small: { n: '작은 송년회', d: '30~50명 · DJ · 조명', s: { vis: 'unicorn', people: 40, sound: 'small', dj: true, light: true, tset50: true, booth: true, delivery: true } },
+    ye_corp: { n: '기업 송년회', d: '100~200명 · 무대 · 원탁 서빙', s: { people: 200, sound: 'large', dj: true, stage: true, stageSize: 'm', truss: 'box', led: true, light: true, food: 'serve', fstyle: true, podium: true, pwall: true, tech: true, tier: 'onsite', delivery: true } },
+    ye_home: { n: 'DJ + 빔 집들이 송년', d: '20~30명 · 벽에 영상', s: { people: 30, sound: 'small', dj: true, projector: true, light: true, haze: true, delivery: true } },
+    ye_roof: { n: '루프탑 망년회', d: '도시 야경 · 바 · 라운지', s: { space: 'rooftop', people: 80, sound: 'small', dj: true, light: true, lounge: true, bar: true, standt: true, gen: true, food: 'wine', delivery: true } },
+    ye_award: { n: '연말 시상식 · 종무식', d: '시상대 · 레드카펫 · LED', s: { people: 150, sound: 'large', stage: true, stageSize: 'm', truss: 'box', led: true, light: true, award: true, carpet: true, tset100: true, podium: true, pwall: true, tech: true, tier: 'onsite', delivery: true } },
+    wine: { n: '와인 스탠딩 파티', d: '핑거푸드 · 스탠딩 테이블', s: { people: 80, sound: 'small', dj: true, light: true, food: 'wine', fstyle: true, fdessert: true, fstaff: true, delivery: true } },
+    dinner: { n: '디너 파티', d: '원탁 서빙 · 웰컴 드링크', s: { people: 60, sound: 'small', light: true, food: 'serve', fstyle: true, fdrink: true, tier: 'plan', delivery: true } },
+    party: { n: '하우스 파티', d: '30~50명', s: { vis: 'unicorn', people: 50, sound: 'small', dj: true, delivery: true } },
+    wedding: { n: '웨딩 애프터파티', d: '조명 · 헤이즈 · 포토부스', s: { vis: 'unicorn', people: 100, sound: 'small', dj: true, light: true, haze: true, booth: true, pwall: true, tier: 'plan', delivery: true } },
+    popup: { n: '팝업·런칭', d: '현장 운영까지', s: { people: 120, sound: 'small', dj: true, light: true, booth: true, pwall: true, showcase: true, banner: true, tier: 'onsite', delivery: true } },
+    corp: { n: '송년회·기업', d: '무대 · LED', s: { people: 200, sound: 'large', dj: true, stage: true, stageSize: 'm', truss: 'box', led: true, light: true, tech: true, tier: 'onsite', delivery: true } },
+    concert: { n: '소규모 공연장', d: '밴드 · 무대', s: { people: 150, sound: 'small', band: true, stage: true, stageSize: 'm', truss: 'gate', light: true, projector: true, tech: true, delivery: true } },
+    rave: { n: '레이브', d: '헤이즈 · 매핑', s: { people: 300, sound: 'large', dj: true, truss: 'gate', light: true, haze: true, mapping: 'wall', laptop: true, mapop: true, tech: true, delivery: true } },
+    opening: { n: '오픈식 · 개업식', d: '테이프 커팅 · 화환', s: { people: 80, sound: 'small', rows: true, ribbon: true, carpet: true, wreath: true, arch: true, recep: true, podium: true, banner: true, booth: true, tier: 'onsite', delivery: true, day: true } },
+    ground: { n: '기공식 · 착공식', d: '시삽 · 천막 · 발전기', s: { space: 'plaza', people: 120, sound: 'small', rows: true, shovel: true, tent: true, gen: true, podium: true, wreath: true, recep: true, banner: true, tier: 'onsite', delivery: true, day: true } },
+    complete: { n: '준공식', d: '테이프 커팅 · 단상', s: { space: 'plaza', people: 150, sound: 'small', rows: true, ribbon: true, podium: true, wreath: true, recep: true, tent: true, gen: true, carpet: true, tier: 'onsite', delivery: true, day: true } },
+    awards: { n: '시상식', d: '시상대 · 레드카펫 · LED', s: { people: 200, sound: 'large', stage: true, stageSize: 'm', truss: 'box', led: true, light: true, award: true, carpet: true, tset100: true, podium: true, pwall: true, tech: true, tier: 'onsite', delivery: true } },
+    seminar: { n: '세미나 · 설명회', d: '강의식 · 단상 · 화면', s: { people: 80, sound: 'small', school: true, podium: true, projector: true, tv: true, recep: true, banner: true, tech: true, delivery: true, day: true } },
+    sports: { n: '체육대회', d: '천막 · 운동장 · 시상대', s: { space: 'field', people: 300, sound: 'large', track: true, tent: true, award: true, gen: true, wc: true, para: true, tech: true, intercom: true, tier: 'onsite', delivery: true, day: true } },
+    dol: { n: '돌잔치', d: '돌상 · 착석 뷔페 · 포토부스', s: { vis: 'unicorn', people: 60, sound: 'small', dol: true, food: 'sitbuf', fdessert: true, booth: true, arch: true, plants: true, projector: true, delivery: true, day: true } },
+    flea: { n: '플리마켓', d: '부스 · 파라솔 · 발전기', s: { space: 'plaza', people: 500, sound: 'small', dj: true, market: true, para: true, gen: true, wc: true, banner: true, delivery: true, day: true } },
+    mapping: { n: '매핑 쇼', d: '건물 외벽', s: { space: 'plaza', people: 300, sound: 'small', dj: true, light: true, haze: true, mapping: 'facade', laptop: true, mapop: true, tech: true, delivery: true } }
+  };
+  var VIS = { berlin: ['레이브 버전', '흑백 기하 · 베를린 테크노'], unicorn: ['귀여운 버전', '파스텔 무지개 · 유니콘'] };
+  var LPOS = { front: ['무대 앞', '기본'], top: ['천장', '관객 머리 위'], side: ['양옆', '옆에서 가로질러'], back: ['객석 뒤', '뒤에서 무대로'] };
+  var pack = '', scale = 0, scene3d = null, toastT = 0;
+
+  function chosen() {
+    var a = [];
+    if (S.sound !== 'none') a.push(S.sound);
+    if (S.dj) a.push('dj'); if (S.band) a.push('band');
+    if (S.food) a.push('food_' + S.food); FOODK.forEach(function (k) { if (S[k]) a.push(k); });
+    if (S.stage) a.push('stage_' + S.stageSize); if (S.truss !== 'none') a.push('truss_' + S.truss);
+    ['fest', 'mega', 'rwed', 'light', 'haze', 'rig', 'laser', 'car', 'led', 'projector', 'laptop', 'mapop', 'tech', 'intercom', 'interp', 'gen', 'chairs', 'tables', 'tent', 'linearr', 'mover', 'monitor', 'podium', 'tv', 'lounge', 'standt', 'bar', 'showcase', 'banner', 'plants', 'cherry', 'ftent', 'shade', 'tset30', 'tset50', 'tset100', 'tset200', 'para', 'wc', 'rows', 'school', 'round', 'ribbon', 'shovel', 'award', 'carpet', 'recep', 'wreath', 'arch', 'booth', 'pwall', 'dol', 'market', 'track', 'conf', 'office', 'props'].forEach(function (k) { if (S[k]) a.push(k); });
+    return a;
+  }
+  function total() {
+    var keys = chosen(), sum = 0, q = 0;
+    var g = {}; keys.forEach(function (k) { if (ITEMS[k].p) sum += ITEMS[k].p; else if (/^food_/.test(k)) sum += S.fpp * S.people; else g[qGroup(k)] = 1; }); q += Object.keys(g).length;
+    if (S.mapping !== 'none') q++;
+    if (S.tier !== 'none') { sum += DIRECT; if (S.tier === 'onsite') q++; }
+    if (S.delivery && keys.length) sum += DELIVERY;
+    return { sum: sum, q: q, keys: keys };
+  }
+  function priceText(t) { return (t.sum ? won(t.sum) + '부터' : (t.q ? '' : '0원')) + (t.q ? (t.sum ? ' + ' : '') + Q + ' ' + t.q + '묶음' : ''); }
+  function toast(m) { var e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { e.classList.remove('on'); }, 1500); }
+
+  /* ---------- build the choice grids ---------- */
+  function chip(attrs, name, note) { return '<button type="button" class="c" ' + attrs + '><b>' + name + '</b><em>' + note + '</em></button>'; }
+  function pr(k) { return ITEMS[k].ex || (ITEMS[k].p ? won(ITEMS[k].p) : Q); }
+  function cn(k) { return ITEMS[k].ex || (ITEMS[k].p ? won(ITEMS[k].p) : (ITEMS[k].d || '')); }
+  $('ladder').innerHTML = SCALES.map(function (s) { return '<button type="button" data-scale="' + s.id + '" aria-pressed="false"><span>0' + s.id + '</span><b>' + s.n + '</b></button>'; }).join('');
+  $('events').innerHTML = Object.keys(EVENTS).map(function (k) { return chip('data-ev="' + k + '"', EVENTS[k].n, EVENTS[k].d); }).join('');
+  $('spaces').innerHTML = Object.keys(SPACES).map(function (k) { return chip('data-space="' + k + '"', SPACES[k], SPNOTE[k]); }).join('');
+  function drawVenues() {
+    $('vfil').innerHTML = Object.keys(VF).map(function (k) { var c = k === 'rec' ? 17 : VENUES.filter(function (v) { return v.t === k; }).length; return '<button type="button" data-vf="' + k + '" aria-pressed="' + (vf === k) + '">' + VF[k] + ' ' + c + '</button>'; }).join('');
+    $('venues').innerHTML = VENUES.map(function (v, i) { if (vf === 'rec' ? v.t : v.t !== vf) return ''; return chip('data-venue="' + (i + 1) + '" aria-pressed="' + (S.venue === i + 1) + '"', v.n, v.t ? v.a : v.a + ' · ' + v.f); }).join('');
+  }
+  drawVenues();
+  $('gSound').innerHTML = ['small', 'large', 'linearr', 'monitor', 'dj', 'band', 'vocal', 'stage_s', 'stage_m', 'stage_l', 'truss_gate', 'truss_box', 'fest', 'mega'].map(function (k) { return chip('data-k="' + k + '"', ITEMS[k].n, cn(k)); }).join('');
+  $('gLight').innerHTML = ['light', 'mover', 'haze', 'rig', 'laser', 'car', 'tech', 'intercom', 'interp'].map(function (k) { return chip('data-k="' + k + '"', ITEMS[k].n, cn(k)); }).join('');
+  $('gRent').innerHTML = ['tset30', 'tset50', 'tset100', 'tset200', 'chairs', 'tables', 'gen', 'tent', 'ftent', 'shade', 'para', 'wc', 'standt', 'lounge', 'bar', 'podium', 'tv', 'showcase', 'banner', 'plants', 'cherry', 'conf', 'office', 'props'].map(function (k) { return chip('data-k="' + k + '"', ITEMS[k].n, cn(k)); }).join('');
+  $('gEvent').innerHTML = ['rows', 'school', 'round', 'ribbon', 'shovel', 'award', 'carpet', 'recep', 'wreath', 'arch', 'booth', 'pwall', 'dol', 'market', 'track'].map(function (k) { return chip('data-k="' + k + '"', ITEMS[k].n, cn(k)); }).join('');
+  $('gFood').innerHTML = ['food_sitbuf', 'food_serve', 'food_stand', 'food_wine'].map(function (k) { return chip('data-k="' + k + '"', ITEMS[k].n, ITEMS[k].d); }).join('');
+  $('gFoodAdd').innerHTML = FOODK.map(function (k) { return chip('data-k="' + k + '"', ITEMS[k].n, ITEMS[k].d); }).join('');
+  $('gVideo').innerHTML = ['led', 'projector', 'laptop', 'mapop'].map(function (k) { return chip('data-k="' + k + '"', ITEMS[k].n, cn(k)); }).join('');
+  $('gMap').innerHTML = Object.keys(MAPS).map(function (k) { return chip('data-map="' + k + '"', MAPS[k], k === 'none' ? '매핑 없이' : MAPNOTE[k]); }).join('');
+  $('gVis').innerHTML = Object.keys(VIS).map(function (k) { return chip('data-vis="' + k + '"', VIS[k][0], VIS[k][1]); }).join('');
+  $('gLpos').innerHTML = Object.keys(LPOS).map(function (k) { return chip('data-lpos="' + k + '"', LPOS[k][0], LPOS[k][1]); }).join('');
+  $('gCare').innerHTML = Object.keys(TIERS).map(function (k) { return chip('data-tier="' + k + '"', TIERS[k][0], k === 'none' ? '추가 없음' : (k === 'plan' ? won(DIRECT) + '부터' : won(DIRECT) + ' + 현장 견적')); }).join('') + chip('data-k="delivery"', '이동·세팅', '+' + won(DELIVERY));
+
+  function isOn(k) {
+    if (k === 'small' || k === 'large') return S.sound === k;
+    if (/^stage_/.test(k)) return S.stage && S.stageSize === k.slice(6);
+    if (/^truss_/.test(k)) return S.truss === k.slice(6);
+    if (/^food_/.test(k)) return S.food === k.slice(5);
+    return !!S[k];
+  }
+  function toggle(k) {
+    var on = isOn(k);
+    if (k === 'small' || k === 'large') S.sound = on ? 'none' : k;
+    else if (/^stage_/.test(k)) { if (on) S.stage = false; else { S.stage = true; S.stageSize = k.slice(6); } }
+    else if (/^truss_/.test(k)) S.truss = on ? 'none' : k.slice(6);
+    else if (/^food_/.test(k)) { S.food = on ? '' : k.slice(5); if (S.food === 'serve' || S.food === 'sitbuf') { var hadT = ['tset30', 'tset50', 'tset100', 'tset200', 'round'].some(function (x) { return S[x]; }); ['tset30', 'tset50', 'tset100', 'tset200', 'round'].forEach(function (x) { S[x] = false; }); if (hadT) setTimeout(function () { toast('원탁은 음식 인원에 맞춰 다시 깔았어요'); }, 1600); } }
+    else { S[k] = !on; if (/^tset|^round$/.test(k) && S[k]) { ['tset30', 'tset50', 'tset100', 'tset200', 'round'].forEach(function (x) { if (x !== k) S[x] = false; }); if (S.food === 'serve' || S.food === 'sitbuf') S.food = ''; } }
+    if (k === 'car' && S.car && (S.space === 'hall' || S.space === 'rooftop')) { setSpace('plaza', true); toast('무대차량은 야외 광장으로 옮겨 보여 드려요'); }
+    else if (!on && ITEMS[k]) toast('+ ' + ITEMS[k].n + (ITEMS[k].p || ITEMS[k].ex ? ' ' + pr(k) : ''));
+    if (k === 'mega' && S.mega) { S.fest = true; }
+    if ((k === 'fest' || k === 'mega') && S.fest && S.space !== 'field') { setSpace('field', true); }
+    if (k === 'fest' && !S.fest) S.mega = false;
+    if (k === 'rwed' && S.rwed && S.space !== 'plaza') { setSpace('plaza', true); toast('웨딩 세트는 야외 광장(주차장 웨딩존 기준)으로 보여 드려요'); }
+    pack = ''; scale = 0;
+    sync(k.replace(/_.*/, ''));
+    if (!on && scene3d && scene3d.focusItem && k !== 'delivery') scene3d.focusItem(k === 'small' || k === 'large' ? k : k.replace(/_.*/, ''));
+  }
+  function setSpace(sp, quiet) { S.space = sp; if (sp === 'hall' || sp === 'rooftop') S.car = false; if ((S.mapping === 'mountain' || S.mapping === 'facade') && sp !== 'plaza' && sp !== 'field') { S.mapping = 'wall'; S.mapAll = false; } if (S.mapping === 'sea' && sp !== 'beach') S.mapping = 'wall'; if (!quiet) toast(SPACES[sp] + '(으)로 옮겼어요'); }
+  function setMap(m) {
+    S.mapping = m; S.mapAll = false;
+    if (m === 'mountain' || m === 'facade') { if (S.space === 'hall' || S.space === 'rooftop') { setSpace(m === 'mountain' ? 'field' : 'plaza', true); toast(MAPS[m] + ' 매핑은 야외로 옮겨 보여 드려요'); } }
+    else if (m === 'sea' && S.space !== 'beach') { setSpace('beach', true); toast('바다 매핑은 해변으로 옮겨 보여 드려요'); }
+    else if (m !== 'none') toast('+ 매핑 · ' + MAPS[m]);
+    pack = ''; scale = 0; sync('mapping');
+  }
+  function applyPreset(s, label) { var k, dy = S.day; for (k in BLANK) S[k] = BLANK[k]; S.day = dy; for (k in s) S[k] = s[k]; if (!s.space) S.space = 'hall'; /* 12/7 호: 기업 판 기본 = 행사 음향·무대조명·디렉팅 */ if (S.sound !== 'large') S.sound = 'large'; S.light = true; if (S.tier === 'none') S.tier = 'plan'; sync('preset'); }
+  function setScale(i, quiet) {
+    var sc = SCALES[i - 1]; scale = i; pack = ''; applyPreset(sc.s);
+    $('ttl').textContent = sc.t; $('ttlSub').textContent = sc.sub;
+    if (scene3d) scene3d.focus(sc.f);
+    if (!quiet) toast('0' + i + ' ' + sc.n);
+  }
+
+  /* ---------- sync UI + scene ---------- */
+  function sync(changed) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) { var k = b.getAttribute('data-k'); b.setAttribute('aria-pressed', isOn(k));  });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-space]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-space') === S.space); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-map]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-map') === S.mapping); });
+    $('view').classList.toggle('day', !!S.day);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tod]'), function (b) { b.setAttribute('aria-pressed', (b.getAttribute('data-tod') === 'day') === !!S.day); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-vis]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-vis') === S.vis); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-lpos]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lpos') === S.lpos); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tier]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tier') === S.tier); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-scale]'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-scale') === scale); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ev]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-ev') === pack); });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-venue]'), function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-venue') === S.venue); });
+    $('pplOut').innerHTML = S.people.toLocaleString('ko-KR') + '<small>명</small>';
+    $('fpp').value = S.fpp; $('fppOut').textContent = won(S.fpp); $('fppBox').style.opacity = S.food ? 1 : 0.45;
+    $('fppTxt').innerHTML = S.food ? FMENU[S.food][fLvl(S.fpp) - 1] + '<span>' + S.people.toLocaleString('ko-KR') + '명 × ' + won(S.fpp) + ' = ' + won(S.fpp * S.people) + '</span>' : '먼저 위에서 식사 방식을 고르세요';
+    var t = total();
+    $('cta').textContent = t.keys.length >= 3 ? '디렉터에게 견적 요청' : '견적 요청';
+    $('total').textContent = S.fest ? '규모에 따라 수억 원대 · 견적 문의' : priceText(t);
+    $('sumLine').textContent = (S.venue ? VENUES[S.venue - 1].n : SPACES[S.space]) + ' · ' + S.people.toLocaleString('ko-KR') + '명 · ' + (t.keys.length ? t.keys.length + '가지' : '아직 고르기 전');
+    if (!scale && !pack) { $('ttl').textContent = t.keys.length ? '내가 고른 조합' : '작은 조합부터 페스티벌까지'; $('ttlSub').textContent = t.keys.length ? (SPACES[S.space] + ' · ' + S.people.toLocaleString('ko-KR') + '명 · ' + (S.mapping !== 'none' ? '매핑 ' + MAPS[S.mapping] : t.keys.length + '가지')) : '아래에서 고르면 3D로 쌓여요'; }
+    renderBill(t);
+    if (scene3d) { var V = {}, k; for (k in S) V[k] = S[k]; scene3d.apply(V, changed); }
+    writeHash();
+  }
+  function rowsFor(t) {
+    var rows = [], ask = [];
+    var fd = {}; t.keys.forEach(function (k) { if (ITEMS[k].p) rows.push([ITEMS[k].n, won(ITEMS[k].p) + '부터']); else if (/^food_/.test(k)) rows.push(['식사 · ' + FNAME[S.food] + ' · 1인 ' + won(S.fpp) + ' × ' + S.people.toLocaleString('ko-KR') + '명', won(S.fpp * S.people) + '부터']); else (fd[qGroup(k)] = fd[qGroup(k)] || []).push(ITEMS[k].n); });
+    ['guest', 'gear', 'food'].forEach(function (gk) { if (fd[gk]) rows.push([QG[gk] + ' · ' + fd[gk].join(', '), Q]); });
+    if (S.mapping !== 'none') rows.push(['매핑 연출 · ' + MAPS[S.mapping] + (S.mapAll ? ' + 바닥' : ''), Q]);
+    if (S.tier !== 'none') { rows.push([TIERS.plan[0], won(DIRECT) + '부터']); if (S.tier === 'onsite') rows.push(['현장 감독 · 운영 팀', Q]); }
+    if (S.delivery && t.keys.length) rows.push(['이동·세팅', won(DELIVERY) + '부터']);
+    if (S.venue) rows.push(['베뉴 · ' + VENUES[S.venue - 1].n, VENUES[S.venue - 1].f]);
+    return rows;
+  }
+  function renderBill(t) {
+    var rows = rowsFor(t), h = rows.length ? rows.map(function (r) { return '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>'; }).join('') : '<li><span>아직 고른 것이 없어요</span><b>0원</b></li>';
+    $('bill').innerHTML = h + '<li class="tot"><span>예상 시작가</span><b>' + priceText(t) + '</b></li>';
+    $('qOut').value = quoteText(t);
+  }
+  function quoteText(t) {
+    var v = function (id) { var e = $(id); return e && e.value ? e.value.trim() : '미정'; };
+    return ['[낙원동산 견적 요청 · 3D 세팅룸]', '규모: ' + (scale ? '0' + scale + ' ' + SCALES[scale - 1].n : (pack ? EVENTS[pack].n : '직접 구성')),
+      '공간: ' + SPACES[S.space] + (S.venue ? ' · 희망 베뉴 ' + VENUES[S.venue - 1].n : ''), '인원: ' + S.people.toLocaleString('ko-KR') + '명', '날짜: ' + v('qDate'), '장소: ' + v('qPlace'), '',
+      '담은 것:', rowsFor(t).map(function (r) { return '- ' + r[0] + ' (' + r[1] + ')'; }).join('\n') || '- 아직 없어요 (추천 부탁드려요)', '',
+      '예상 시작가: ' + priceText(t) + ' · VAT 기준 확인 중'].concat(S.food ? ['식사: ' + FNAME[S.food] + ' · 1인 ' + won(S.fpp) + ' (' + FMENU[S.food][fLvl(S.fpp) - 1] + ', 메뉴는 상담 때 확정) · 주류는 장소 조건 확인 후 안내'] : []).join('\n');
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.hasAttribute('data-k')) { stopPlay(); toggle(b.getAttribute('data-k')); }
+    else if (b.hasAttribute('data-space')) { stopPlay(); S.venue = 0; setSpace(b.getAttribute('data-space')); if (S.mapping === 'sea' && S.space !== 'beach') S.mapping = 'none'; pack = ''; scale = 0; sync('space'); }
+    else if (b.hasAttribute('data-map')) { stopPlay(); setMap(b.getAttribute('data-map')); }
+    else if (b.hasAttribute('data-lpos')) { S.lpos = b.getAttribute('data-lpos'); if (!S.light && !S.laser) { S.light = true; } sync('lpos'); toast('조명·레이저 위치 · ' + LPOS[S.lpos][0]); }
+    else if (b.hasAttribute('data-tod')) { S.day = b.getAttribute('data-tod') === 'day'; sync('day'); toast(S.day ? '밝은 낮으로 바꿨어요' : '밤으로 바꿨어요'); }
+    else if (b.hasAttribute('data-vis')) { S.vis = b.getAttribute('data-vis'); sync('vis'); toast('영상 분위기 · ' + VIS[S.vis][0] + (S.mapping === 'none' && !S.led && !S.fest && !S.car ? ' (LED나 매핑을 고르면 보여요)' : '')); }
+    else if (b.hasAttribute('data-tier')) { stopPlay(); S.tier = b.getAttribute('data-tier'); sync('tier'); }
+    else if (b.hasAttribute('data-scale')) { stopPlay(); setScale(+b.getAttribute('data-scale')); }
+    else if (b.hasAttribute('data-ev')) { stopPlay(); var id = b.getAttribute('data-ev'); scale = 0; applyPreset(EVENTS[id].s); pack = id; $('ttl').textContent = EVENTS[id].n; $('ttlSub').textContent = EVENTS[id].d; sync('preset'); var lc = EVENTS[id].n.charCodeAt(EVENTS[id].n.length - 1) - 0xAC00, jb = lc % 28; toast(EVENTS[id].n + (jb === 0 || jb === 8 ? '로' : '으로') + ' 담았어요'); if (scene3d) scene3d.focus(id === 'raveinlove' ? { az: 0.12, pol: 1.3, rad: 21, x: 0, y: 1.6, z: 3 } : null); }
+    else if (b.hasAttribute('data-vf')) { vf = b.getAttribute('data-vf'); drawVenues(); }
+    else if (b.hasAttribute('data-venue')) { var i = +b.getAttribute('data-venue'), vv = VENUES[i - 1]; if (S.venue === i) { S.venue = 0; } else { S.venue = i; S.space = vv.sp; S.people = vv.p; toast(vv.n + ' 기준으로 맞췄어요'); } sync('space'); }
+    else if (b.hasAttribute('data-d')) { var d = +b.getAttribute('data-d'), n = S.people, step = n < 200 || (n === 200 && d < 0) ? 10 : n < 1000 || (n === 1000 && d < 0) ? 50 : 1000; S.people = Math.max(20, Math.min(50000, n + d * step)); sync('people'); }
+  });
+  ['qDate', 'qPlace'].forEach(function (id) { $(id).addEventListener('input', function () { $('qOut').value = quoteText(total()); }); });
+  /* 12/7 호: 인스타 DM 말고 카카오 채널 · 메일 · 전화도. 값이 있는 것만 보여요 */
+  var CT = { kakao: '' /* 채널 공개 켜면 'https://pf.kakao.com/_xnxhxbeX/chat' */, mail: 'outputbusan@gmail.com', tel: '010-9328-0295' };
+  function copyQ() { var t = quoteText(total()); try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t); } catch (e) {} return t; }
+  $('alt').innerHTML = (CT.kakao ? '<a class="kk" href="' + CT.kakao + '" target="_blank" rel="noopener" data-ct="kakao">카카오톡 채널</a>' : '') + (CT.mail ? '<a href="mailto:' + CT.mail + '" data-ct="mail">메일</a>' : '') + (CT.tel ? '<a href="tel:' + CT.tel.replace(/[^0-9+]/g, '') + '" data-ct="tel">전화</a>' : '');
+  $('alt').addEventListener('click', function (e) { var a = e.target.closest('a'); if (!a) return; var t = copyQ(); if (a.getAttribute('data-ct') === 'mail') a.href = 'mailto:' + CT.mail + '?subject=' + encodeURIComponent('[낙원동산 견적 요청]') + '&body=' + encodeURIComponent(t); toast('요청문을 복사했어요'); });
+  $('copy').addEventListener('click', function () {
+    var out = $('qOut'), btn = this; out.value = quoteText(total());
+    var done = function () { btn.textContent = '복사했어요 · DM에 붙여 넣어 주세요'; setTimeout(function () { btn.textContent = '요청문 복사하고 DM 열기'; }, 2400); };
+    try { window.open('https://ig.me/m/groundheaven.busan', '_blank', 'noopener'); } catch (e0) {}
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(done, function () { out.select(); }); else out.select(); } catch (e1) { out.select(); }
+  });
+  /* 바로 가기 탭: 지금 보는 묶음 표시 */
+  var jumpLinks = $('jump').querySelectorAll('a');
+  if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) Array.prototype.forEach.call(jumpLinks, function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); }); }); }, { rootMargin: '-55% 0px -40% 0px' }); Array.prototype.forEach.call(document.querySelectorAll('.sec'), function (s) { io.observe(s); }); }
+
+  /* ---------- 처음부터 끝까지 쌓아 보기 ---------- */
+  var playT = 0, playing = false;
+  function stopPlay() { if (playing) { clearTimeout(playT); playing = false; $('play').textContent = '처음부터 끝까지 쌓아 보기'; } }
+  $('play').addEventListener('click', function () {
+    if (playing) { stopPlay(); return; }
+    playing = true; this.textContent = '멈추기'; var i = 1;
+    $('view').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    (function next() { if (!playing) return; setScale(i, true); i++; if (i <= 5) playT = setTimeout(next, 4200); else { playing = false; $('play').textContent = '처음부터 끝까지 쌓아 보기'; } })();
+  });
+
+  /* ---------- 3D view buttons ---------- */
+  var planOn = false;
+  $('viewBtn').addEventListener('click', function () { if (!scene3d) return; planOn = !planOn; this.setAttribute('aria-pressed', planOn); this.textContent = planOn ? '눈높이로' : '위에서 보기'; scene3d.plan(planOn); });
+  $('zIn').addEventListener('click', function () { if (scene3d && scene3d.zoom) scene3d.zoom(0.8); });
+  $('zOut').addEventListener('click', function () { if (scene3d && scene3d.zoom) scene3d.zoom(1.25); });
+  $('bigBtn').addEventListener('click', function () { var on = !$('view').classList.contains('big'); $('view').classList.toggle('big', on); this.setAttribute('aria-pressed', on); this.textContent = on ? '작게' : '크게'; });
+  ['viewBtn', 'bigBtn', 'snd', 'pick', 'zIn', 'zOut'].forEach(function (id) { $(id).addEventListener('pointerdown', function (e) { e.stopPropagation(); }); });
+  var hintGone = false; $('view').addEventListener('pointerdown', function () { if (!hintGone) { hintGone = true; $('hint').style.opacity = '0'; } });
+
+  /* 3D에서 누른 장비 */
+  var pickKey = null, KEYMAP = { stage: function () { return 'stage_' + S.stageSize; }, truss: function () { return 'truss_' + (S.truss === 'none' ? 'gate' : S.truss); }, food: function () { return 'food_' + (S.food || 'stand'); } };
+  function openPick(k) {
+    if (!k) { $('pick').hidden = true; pickKey = null; return; }
+    if (k === 'mapping') { $('pickName').textContent = '매핑 · ' + MAPS[S.mapping]; $('pickNote').textContent = MAPNOTE[S.mapping]; $('pickPr').textContent = Q + ' · 인스타 DM'; pickKey = 'mapping'; $('pickBtn').textContent = '빼기'; $('pick').hidden = false; return; }
+    var kk = KEYMAP[k] ? KEYMAP[k]() : k; if (!ITEMS[kk]) return; pickKey = kk;
+    $('pickName').textContent = ITEMS[kk].n; $('pickNote').textContent = ITEMS[kk].d; $('pickPr').textContent = ITEMS[kk].p ? won(ITEMS[kk].p) + '부터' : (ITEMS[kk].ex ? ITEMS[kk].ex + ' · ' : '') + Q + ' · 인스타 DM';
+    $('pickBtn').textContent = isOn(kk) ? '빼기' : '담기'; $('pick').hidden = false;
+  }
+  $('pickX').addEventListener('click', function () { openPick(null); });
+  $('pickBtn').addEventListener('click', function () { if (pickKey === 'mapping') { setMap('none'); openPick(null); return; } if (pickKey) { var was = isOn(pickKey); toggle(pickKey); if (was) openPick(null); else openPick(pickKey); } });
+
+  /* ---------- sound (만든 소리, 샘플 없음) ---------- */
+  /* 무드 음악 4가지 (vendor/nkmood.js, 직접 합성) */
+  var audioOn = false;
+  function moodUI() { var c = window.NKMood ? NKMood.current() : null; audioOn = !!c; Array.prototype.forEach.call(document.querySelectorAll('[data-mood]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-mood') === c); }); $('snd').setAttribute('aria-pressed', audioOn || !$('moodbar').hidden ? 'true' : 'false'); $('snd').textContent = audioOn ? '♪ ' + NKMood.moods[c].name : '무드 음악'; if (scene3d) scene3d.setBeat(audioOn ? NKMood.beat : null); }
+  function setAudio(on) { if (!on && window.NKMood) NKMood.stop(); $('moodbar').hidden = !on && !audioOn ? true : $('moodbar').hidden; moodUI(); }
+  $('snd').addEventListener('click', function () { $('moodbar').hidden = !$('moodbar').hidden; moodUI(); });
+  document.addEventListener('click', function (e) { var b = e.target.closest('[data-mood]'); if (!b) return; var k = b.getAttribute('data-mood'); if (!window.NKMood) return; if (NKMood.current() === k) NKMood.stop(); else if (!NKMood.play(k)) toast('이 기기에서는 소리를 낼 수 없어요'); moodUI(); });
+  $('moodOff').addEventListener('click', function () { if (window.NKMood) NKMood.stop(); $('moodbar').hidden = true; moodUI(); });
+  if (window.NKMood) NKMood.onstop = moodUI;
+
+  /* ---------- share link (주소 뒤에 구성 저장) ---------- */
+  var framed = true; try { framed = window.top !== window.self; } catch (e) { framed = true; }
+  function writeHash() { if (framed) return; try { var o = {}, k; for (k in S) if (S[k] !== BLANK[k]) o[k] = S[k]; history.replaceState(null, '', '#c=' + encodeURIComponent(JSON.stringify(o))); } catch (e2) {} }
+  function readHash() { var m = /#c=(.+)$/.exec(location.hash); if (!m) return false; try { var o = JSON.parse(decodeURIComponent(m[1])), k; for (k in o) if (k in S) S[k] = o[k]; return true; } catch (e3) { return false; } }
+
+  /* ---------- start ---------- */
+
+  try { if (!window.THREE || !window.makeRoomScene) throw new Error('no three'); scene3d = window.makeRoomScene($('view'), $('c'), S, { onPick: openPick }); window.__q = scene3d; }
+  catch (err) { if (window.console) console.error('3D', err && err.stack || err); $('c').style.display = 'none'; $('fallback').style.display = 'flex'; }
+  $('fpp').addEventListener('input', function () { S.fpp = +this.value; if (!S.food) { S.food = 'serve'; toast('코스 요리식으로 골라 둘게요'); } sync('food'); });
+  $('fpp').addEventListener('change', function () { toast('1인 ' + won(S.fpp) + ' · ' + FMENU[S.food][fLvl(S.fpp) - 1]); if (scene3d && scene3d.focusItem) scene3d.focusItem('food'); });
+  var qs = location.search, mm;
+  if ((mm = /[?&]scale=([1-5])/.exec(qs))) setScale(+mm[1], true);
+  else if ((mm = /[?&#]pre[=-]([a-z_]+)\b/.exec(qs + location.hash))) { var bt = document.querySelector('[data-ev="' + mm[1] + '"]'); if (bt) bt.click(); }
+  else if (readHash()) { sync(); }
+  else setScale(1, true);
+  if ((mm = /[?&]vis=(berlin|unicorn)\b/.exec(qs))) { var bv = document.querySelector('[data-vis="' + mm[1] + '"]'); if (bv) bv.click(); }
+  if ((mm = /[?&]space=(hall|rooftop|beach|plaza|field)/.exec(qs))) { setSpace(mm[1], true); sync('space'); }
+  if ((mm = /[?&]map=(wall|floor|mountain|sea|facade)/.exec(qs))) setMap(mm[1]);
+  if ((mm = /[?&]people=(\d+)/.exec(qs))) { S.people = Math.max(20, Math.min(50000, +mm[1])); sync('people'); }
+  if (/[?&]day=1/.test(qs)) { S.day = true; sync('day'); }
+  if ((mm = /[?&]food=(serve|sitbuf|stand|wine)\b/.exec(qs)) && S.food !== mm[1]) toggle('food_' + mm[1]);
+  if ((mm = /[?&]fpp=(\d+)/.exec(qs))) { S.fpp = Math.max(30000, Math.min(100000, +mm[1])); sync('food'); }
+  if ((mm = /[?&]add=([a-z_,]+)/.exec(qs))) { mm[1].split(',').forEach(function (k) { if ((ITEMS[k] || /^(stage|truss)_/.test(k)) && !isOn(k)) toggle(k); }); }
+  if ((mm = /[?&]go=([a-z-]+)/.exec(qs)) || (mm = /^#(quote|g-[a-z]+)$/.exec(location.hash))) { var gid = mm[1]; setTimeout(function () { var ge = document.getElementById(gid); if (ge) { ge.scrollIntoView({ block: 'start' }); setTimeout(function () { ge.scrollIntoView({ block: 'start' }); }, 900); } }, 900); }
+  if ((mm = /[?&]item=([a-z_]+)/.exec(qs)) && ITEMS[mm[1]]) { if (!isOn(mm[1])) toggle(mm[1]); else if (scene3d) scene3d.focusItem(mm[1].replace(/_.*/, '')); }
+  if (/[?&]big=1/.test(qs)) $('bigBtn').click();
+})();
+</script>
+<nav class="allpages" aria-label="다른 페이지" style="background:#0B0B0B;color:#F7F7F4;padding:22px 20px calc(var(--bar) + 26px);font-family:'Noto Sans KR',system-ui,sans-serif;font-size:14px;font-weight:700;display:flex;flex-wrap:wrap;gap:6px 20px"><a style="color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center" href="index.html">기업 행사</a><a style="color:#C8F52B;text-decoration:none;min-height:44px;display:inline-flex;align-items:center" href="room.html" aria-current="page">3D 세팅룸</a><a style="color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center" href="https://claude.ai/artifact/FTY4gqGLHumvqfNE8eMnDG" target="_blank" rel="noopener">낙원동산 전체 사이트</a><span style="flex-basis:100%;font-weight:400;font-size:12px;color:rgba(247,247,244,.7)">진행 (주)어썸패밀리</span></nav>
+</body>
+</html>
