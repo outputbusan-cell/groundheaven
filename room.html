@@ -140,8 +140,8 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:50;height:calc(var(--bar) + env(safe-area-inset-bottom));padding:0 12px env(safe-area-inset-bottom);background:var(--k);color:var(--p)}
 .bar>div{max-width:1680px;height:var(--bar);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sum{min-width:0}
-.sum small{display:block;font-size:11px;color:rgba(247,247,244,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sum b{display:block;font-size:clamp(14px,4.3vw,18px);font-weight:900;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sum small{display:block;font-size:11px;color:rgba(247,247,244,.7);white-space:normal;line-height:1.2}
+.sum b{display:block;font-size:clamp(14px,4.3vw,18px);font-weight:900;letter-spacing:-.03em;white-space:normal;word-break:keep-all;line-height:1.15}
 
 @media(min-width:900px){
   /* 12/7 호: 3D 도면은 위, 고르는 칸은 아래 바닥에 넓게 */
