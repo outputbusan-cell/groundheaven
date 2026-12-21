@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>낙원동산 소개</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--a:#C8F52B;--k:#0B0B0B;--p:#F7F7F4;--mute:#5E5E58;--line:rgba(11,11,11,.14);--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--p);color:var(--k);font-family:'Noto Sans KR',system-ui,sans-serif;word-break:keep-all;-webkit-font-smoothing:antialiased;line-height:1.6}
+a{color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+@media(max-width:374px){.wrap{padding:0 16px}}
+
+.hero{background:#060607;color:var(--p);padding-bottom:40px}
+.top{display:flex;align-items:center;justify-content:space-between;height:56px}
+.logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px;font-weight:700;font-size:19px;letter-spacing:-.035em}
+.beta{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--k);background:var(--p);padding:6px 9px;border-radius:999px}
+.shot{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#111}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{position:absolute;left:10px;bottom:10px;font-size:12px;color:rgba(247,247,244,.7);background:rgba(6,6,7,.72);padding:4px 8px;border-radius:8px}
+h1{margin:26px 0 0;font-size:clamp(28px,7.6vw,54px);font-weight:900;letter-spacing:-.045em;line-height:1.18}
+h1 em{font-style:normal;color:var(--a)}
+.lead{margin:14px 0 0;font-size:clamp(15px,4.1vw,18px);color:rgba(247,247,244,.7);max-width:34em}
+.go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:440px;min-height:58px;margin-top:22px;padding:0 22px;border-radius:14px;background:var(--a);color:var(--k);font-size:17px;font-weight:900;text-decoration:none;letter-spacing:-.02em;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.go:active{transform:scale(.97)}
+.go span{font-size:22px}
+.cap{margin:10px 0 0;font-size:12px;color:rgba(247,247,244,.55)}
+
+.sec{padding:56px 0}
+.sec.w{background:#fff}
+.sec.d{background:var(--k);color:var(--p)}
+.k{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.d .k{color:rgba(247,247,244,.55)}
+h2{margin:10px 0 0;font-size:clamp(24px,6.4vw,36px);font-weight:900;letter-spacing:-.04em;line-height:1.22}
+.sub{margin:12px 0 0;font-size:16px;color:var(--mute);max-width:34em}
+.d .sub{color:rgba(247,247,244,.7)}
+
+.rows{list-style:none;margin:22px 0 0;padding:0;border-top:2px solid var(--k)}
+.rows li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 8px;padding:15px 0;border-bottom:1px solid var(--line)}
+.rows i{grid-row:1/3;font-family:var(--mono);font-style:normal;font-size:13px;font-weight:700;color:var(--mute);padding-top:3px}
+.rows b{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.4}
+.rows span{font-size:15px;color:var(--mute)}
+.d .rows{border-top-color:var(--p)}
+.d .rows li{border-bottom-color:rgba(247,247,244,.2)}
+.d .rows i,.d .rows span{color:rgba(247,247,244,.7)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:22px}
+.two figure{margin:0;border-radius:16px;overflow:hidden;background:#060607}
+.two img{display:block;width:100%;height:auto}
+.note{margin:10px 0 0;font-size:12px;color:var(--mute)}
+
+.split{display:grid;gap:0;margin-top:22px;border-top:2px solid var(--k)}
+.split div{padding:16px 0;border-bottom:1px solid var(--line)}
+.split small{display:block;font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--mute)}
+.split b{display:block;margin-top:4px;font-size:19px;font-weight:900;letter-spacing:-.03em}
+.split span{display:block;margin-top:2px;font-size:15px;color:var(--mute)}
+@media(min-width:620px){.split{grid-template-columns:1fr 1fr;column-gap:28px}}
+
+.who{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;margin-top:22px}
+.who img{display:block;width:96px;height:120px;object-fit:cover;border-radius:12px;filter:grayscale(1)}
+.who b{display:block;font-size:22px;font-weight:900;letter-spacing:-.03em}
+.who span{display:block;font-size:15px;color:var(--mute)}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:440px;min-height:54px;margin-top:14px;padding:0 20px;border:1.5px solid var(--k);border-radius:12px;background:#fff;color:var(--k);font-size:16px;font-weight:900;text-decoration:none;letter-spacing:-.02em;transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.btn:active{transform:scale(.97)}
+footer{padding:28px 0 56px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end;gap:4px;margin-top:26px;padding-bottom:14px;border-bottom:2px solid var(--k)}
+.scale div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:84px}
+.scale u{display:block;border-radius:50%;background:var(--k)}
+.scale div:last-child u{background:var(--a);outline:1.5px solid var(--k)}
+.scalet{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:8px;text-align:center}
+.scalet b{display:block;white-space:nowrap;font-size:clamp(13px,3.7vw,17px);font-weight:900;letter-spacing:-.03em}
+.scalet span{display:block;font-size:12px;color:var(--mute);line-height:1.35}
+.chips{margin:20px 0 0;font-size:15px;color:var(--mute);line-height:1.9}
+.line3{margin:0;font-size:clamp(22px,6vw,34px);font-weight:900;letter-spacing:-.04em;line-height:1.45}
+.line3 em{font-style:normal;color:var(--a)}
+.d .go{margin-top:26px}
+</style></head><body>
+
+<header class="hero"><div class="wrap">
+<div class="top"><a class="logo" href="https://outputbusan-cell.github.io/groundheaven/"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="11" cy="15" r="11" fill="#F7F7F4"/><circle cx="17" cy="10" r="8" fill="#C8F52B"/></svg>낙원동산</a><span class="k" style="color:rgba(247,247,244,.55)">BUSAN</span></div>
+<figure class="shot"><img src="hero.jpg" width="1200" height="468" alt="원탁과 무대가 놓인 행사를 3D로 세운 화면"><figcaption>낙원동산 3D 세팅룸 · 3D로 그린 장면</figcaption></figure>
+<h1>행사를 3D로 먼저<br><em>세워 보고</em> 맡기는<br>곳이에요.</h1>
+<p class="lead">낙원동산은 부산에서 집들이부터 페스티벌까지 행사를 만들어요.</p>
+<a class="go" href="https://outputbusan-cell.github.io/groundheaven/">사이트 열어 보기 <span aria-hidden="true">→</span></a>
+<p class="cap">가입 없이 휴대폰에서 바로 눌러 볼 수 있어요.</p>
+</div></header>
+
+<main>
+<section class="sec w"><div class="wrap">
+<div class="k">01 · 쓰는 법</div>
+<h2>고르면 화면에<br>그대로 놓여요</h2>
+<ol class="rows">
+<li><i>1</i><b>행사와 인원을 골라요</b><span>집들이, 돌잔치, 기업 송년회 100명처럼 누르면 돼요.</span></li>
+<li><i>2</i><b>무대, 테이블, 음식이 3D로 놓여요</b><span>고르는 대로 금액이 같이 바뀌어요.</span></li>
+<li><i>3</i><b>마음에 들면 인스타 DM으로 맡겨요</b><span>날짜, 장소, 인원을 여쭤보고 이어서 준비해요.</span></li>
+</ol>
+<div class="two">
+<figure><img src="food-wine.png" width="390" height="389" alt="스탠딩 테이블이 놓인 와인 파티 3D 화면"></figure>
+<figure><img src="party.jpg" width="720" height="600" alt="조명과 DJ 부스가 놓인 파티 3D 화면" style="height:100%;object-fit:cover"></figure>
+</div>
+<p class="note">낙원동산 3D 세팅룸 화면 · 3D로 그린 장면</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<div class="k">02 · 크기</div>
+<h2>집들이부터<br>페스티벌까지</h2>
+<div class="scale" aria-hidden="true">
+<div><u style="width:8px;height:8px"></u></div>
+<div><u style="width:18px;height:18px"></u></div>
+<div><u style="width:28px;height:28px"></u></div>
+<div><u style="width:46px;height:46px"></u></div>
+<div><u style="width:min(100%,72px);aspect-ratio:1"></u></div>
+</div>
+<div class="scalet">
+<div><b>집들이</b><span>DJ · 빔</span></div>
+<div><b>100명</b><span>송년회</span></div>
+<div><b>300명</b><span>시상식</span></div>
+<div><b>2,500명</b><span>체육대회</span></div>
+<div><b>1만 명+</b><span>페스티벌</span></div>
+</div>
+<p class="chips">하우스 파티, 돌잔치, 와인 파티, 웨딩 애프터파티, 플리마켓, 오픈식, 공연, 건물 외벽 매핑 쇼도 같은 화면에서 골라요.</p>
+</div></section>
+
+<section class="sec w"><div class="wrap">
+<div class="k">03 · 맡기면</div>
+<h2>장소만 정해 오면<br>나머지는 저희가 해요</h2>
+<div class="split">
+<div><small>기획 · 연출</small><b>식순부터 당일 진행까지</b><span>큐시트, 리허설, 현장 운영</span></div>
+<div><small>무대 · 음향 · 조명</small><b>단상 하나부터 페스티벌 무대까지</b><span>LED 스크린, 건물 벽에 쏘는 영상</span></div>
+<div><small>식사</small><b>뷔페식이나 코스 요리식</b><span>인원에 맞춰 함께 준비해요</span></div>
+<div><small>비품 · 홍보</small><b>의자, 테이블, 발전기도 대신 구해요</b><span>초대장, 릴스 영상, SNS 게시물</span></div>
+</div>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<div class="k">04 · 만드는 사람</div>
+<h2>디렉터가 직접<br>맡아요</h2>
+<div class="who"><img src="director.jpg" width="600" height="750" alt="디렉터 김민호"><div><b>디렉터 김민호</b><span>2011년부터 행사 기획과 운영. 부산국제영화제 VIP 행사, 콘크리트 정글, 부산시립미술관 뮤지엄 나잇.</span></div></div>
+<a class="btn" href="https://outputbusan-cell.github.io/groundheaven/director/">지난 작업 보기 <span aria-hidden="true">→</span></a>
+</div></section>
+
+<section class="sec d"><div class="wrap">
+<p class="line3">설레지 않는 건 만들지 않습니다.<br>그래서 무엇이든 설레게 만듭니다.<br>집들이부터 페스티벌까지, 낙원동산.</p>
+<a class="go" href="https://www.instagram.com/groundheaven.busan/">인스타 DM 보내기 <span aria-hidden="true">→</span></a>
+<p class="cap">@groundheaven.busan · '견적' 두 글자만 보내 주세요.</p>
+</div></section>
+</main>
+
+<footer><div class="wrap">낙원동산 · Heaven Ground · 부산 · 연출 (주)어썸패밀리<br>그림은 낙원동산 3D 세팅룸 화면입니다.</div></footer>
+</body></html>
