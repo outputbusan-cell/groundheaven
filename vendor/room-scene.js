@@ -79,12 +79,16 @@
     }
     var floorMat = mat('#9a9a96', { map: concreteTex, roughness: 0.62, metalness: 0.05, transparent: !!reflector, opacity: reflector ? 0.8 : 1 });
     var floor = new T.Mesh(new T.PlaneGeometry(160, 160), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+    /* 12/15 호: 줄여 봐도 땅이 끊기지 않게 지평선까지 깐 바깥 땅 */
+    var outerMat = mat('#7f8c78', { roughness: 0.95, metalness: 0 }), outerMaps = {};
+    var outer = new T.Mesh(new T.CircleGeometry(184, 72), outerMat); outer.rotation.x = -Math.PI / 2; outer.position.y = -0.06; outer.receiveShadow = false; outer.visible = false; scene.add(outer);
+    var OUTER = { beach: 1, plaza: 1, field: 1 }, DAYFLOOR = { plaza: new T.Color('#9fb58a'), field: new T.Color('#a8bd90'), beach: new T.Color('#c9b891') }, floorC = new T.Color('#9a9a96');
 
     /* ---------- sky dome for outdoor spaces ---------- */
-    var skyU = { top: { value: new T.Color('#04060c') }, hor: { value: new T.Color('#1c2436') }, glow: { value: new T.Color('#3a2a2a') }, mw: { value: 0 }, moonOn: { value: 0 }, moonDir: { value: new T.Vector3(0.18, 0.2, -1).normalize() } };
+    var skyU = { top: { value: new T.Color('#04060c') }, hor: { value: new T.Color('#1c2436') }, glow: { value: new T.Color('#3a2a2a') }, mw: { value: 0 }, moonOn: { value: 0 }, dayK: { value: 0 }, moonDir: { value: new T.Vector3(0.18, 0.2, -1).normalize() } };
     var sky = new T.Mesh(new T.SphereGeometry(220, 32, 16), new T.ShaderMaterial({ uniforms: skyU, side: T.BackSide, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 glow; uniform float mw; uniform float moonOn; uniform vec3 moonDir; varying vec3 vP; float hs(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,45.164)))*43758.5453); } void main(){ vec3 d = normalize(vP); float h = clamp(d.y,0.0,1.0); vec3 c = mix(hor, top, pow(h,0.45)); c += glow * pow(1.0-h, 8.0) * 0.6; float bd = dot(d, normalize(vec3(0.75,0.35,0.56))); float band = exp(-bd*bd*30.0) * smoothstep(0.02,0.3,h); float n = hs(floor(d*140.0)) * 0.6 + hs(floor(d*36.0)) * 0.4; c += vec3(0.62,0.66,0.78) * band * (0.025 + 0.07*n) * mw; float md = max(dot(d, moonDir), 0.0); c += vec3(1.0,0.95,0.86) * (smoothstep(0.99955,0.99972,md) * 1.6 + pow(md,600.0)*0.35 + pow(md,24.0)*0.05) * moonOn; gl_FragColor = vec4(c,1.0); }' }));
+      fragmentShader: 'uniform vec3 top; uniform vec3 hor; uniform vec3 glow; uniform float mw; uniform float moonOn; uniform float dayK; uniform vec3 moonDir; varying vec3 vP; float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); } float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h2(i),h2(i+vec2(1.0,0.0)),f.x), mix(h2(i+vec2(0.0,1.0)),h2(i+vec2(1.0,1.0)),f.x), f.y); } float fbm(vec2 p){ return vn(p)*0.5 + vn(p*2.03)*0.25 + vn(p*4.1)*0.125 + vn(p*8.3)*0.0625; } float hs(vec3 p){ return fract(sin(dot(p, vec3(12.9898,78.233,45.164)))*43758.5453); } void main(){ vec3 d = normalize(vP); float h = clamp(d.y,0.0,1.0); vec3 c = mix(hor, top, pow(h,0.45)); c += glow * pow(1.0-h, 8.0) * 0.6; float bd = dot(d, normalize(vec3(0.75,0.35,0.56))); float band = exp(-bd*bd*30.0) * smoothstep(0.02,0.3,h); float n = hs(floor(d*140.0)) * 0.6 + hs(floor(d*36.0)) * 0.4; c += vec3(0.62,0.66,0.78) * band * (0.025 + 0.07*n) * mw; float md = max(dot(d, moonDir), 0.0); c += vec3(1.0,0.95,0.86) * (smoothstep(0.99955,0.99972,md) * 1.6 + pow(md,600.0)*0.35 + pow(md,24.0)*0.05) * moonOn; if (dayK > 0.01) { vec2 cp = d.xz / (d.y + 0.16) * 1.15; float cl = smoothstep(0.56, 0.84, fbm(cp + vec2(3.7, 1.3))) * smoothstep(0.03, 0.22, d.y) * (1.0 - smoothstep(0.75, 1.0, d.y) * 0.5); c = mix(c, vec3(0.90, 0.93, 0.96), cl * 0.6 * dayK); float sd = max(dot(d, normalize(vec3(-0.78, 0.55, -0.3))), 0.0); c += vec3(1.0, 0.94, 0.8) * (pow(sd, 1400.0) * 0.5 + pow(sd, 90.0) * 0.07) * dayK; } gl_FragColor = vec4(c,1.0); }' }));
     sky.visible = false; scene.add(sky);
     var starG = new T.BufferGeometry(), starP = new Float32Array(600 * 3); for (var si = 0; si < 600; si++) { var th = R() * Math.PI * 2, ph = 0.08 + R() * 1.3, rr = 200; starP[si * 3] = Math.cos(th) * Math.cos(ph) * rr; starP[si * 3 + 1] = Math.sin(ph) * rr; starP[si * 3 + 2] = Math.sin(th) * Math.cos(ph) * rr; }
     starG.setAttribute('position', new T.BufferAttribute(starP, 3)); var stars = new T.Points(starG, new T.PointsMaterial({ color: 0xffffff, size: 0.9, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.7 })); stars.visible = false; scene.add(stars);
@@ -151,6 +155,9 @@
     sets.field = field;
     /* 공간별 먼 배경: 원통 파노라마 (도시 · 먼 해안 · 겹친 능선) */
     function pano(draw) { var tx = cvTex(2048, 512, draw); tx.wrapS = T.RepeatWrapping; tx.repeat.set(2, 1); var m = new T.Mesh(new T.CylinderGeometry(185, 185, 70, 72, 1, true), new T.MeshBasicMaterial({ map: tx, transparent: true, side: T.BackSide, fog: false, depthWrite: false })); m.position.y = 33; m.renderOrder = -1; return m; }
+    function dayPano(k, draw) { var d = pano(draw); d.material.opacity = 0; d.userData.dayPano = 1; PANO[k].userData.day = d; sets[k].add(d); }
+    function hazeP(g, w, h, col, top) { var gr = g.createLinearGradient(0, PY(-2, h), 0, PY(top, h)); gr.addColorStop(0, col); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(0, PY(top, h), w, h); }
+    function skylineDay(g, w, h, o) { var x = 0; while (x < w) { var bw = o.wmin + R() * o.wvar, bh = o.hmin + Math.pow(R(), 1.6) * o.hvar, top = PY(o.base + bh, h), bot = PY(o.base, h) + 2, v = 150 + Math.floor(R() * 50); g.fillStyle = 'rgb(' + (v - 8) + ',' + (v + 2) + ',' + (v + 14) + ')'; g.fillRect(x, top, bw, bot - top); g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x, top, bw * 0.35, bot - top); g.fillStyle = 'rgba(70,90,110,.28)'; for (var yy = top + 3; yy < bot - 2; yy += o.step) g.fillRect(x + 1, yy, bw - 2, 1); x += bw + (R() < 0.3 ? R() * 8 : 0); } }
     function PY(y, h) { return h * (1 - (y + 2) / 70); }
     function hillsP(g, w, h, layers) { layers.forEach(function (L) { g.fillStyle = L.c; g.beginPath(); g.moveTo(0, h); for (var x = 0; x <= w; x += 8) { var u = x / w * Math.PI * 2; var y = L.y + Math.sin(u * L.f + L.o) * L.a + Math.sin(u * L.f * 2.7 + L.o * 2) * L.a * 0.45 + Math.sin(u * L.f * 6.3) * L.a * 0.12; g.lineTo(x, PY(y, h)); } g.lineTo(w, h); g.closePath(); g.fill(); }); }
     function glowP(g, w, h, col, top) { var gr = g.createLinearGradient(0, h, 0, PY(top, h)); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, PY(top, h), w, h); }
@@ -162,6 +169,25 @@
       field: pano(function (g, w, h) { glowP(g, w, h, 'rgba(120,140,180,.08)', 18); hillsP(g, w, h, [{ c: '#0e131c', y: 24, a: 10, f: 2, o: 0.3 }, { c: '#0a0e15', y: 15, a: 7, f: 3, o: 1.7 }, { c: '#06080c', y: 7, a: 4, f: 5, o: 3 }]); for (var i = 0; i < 70; i++) { g.fillStyle = 'rgba(255,200,140,' + (0.3 + R() * 0.5).toFixed(2) + ')'; g.fillRect(R() * w, PY(1 + R() * 3, h), 2, 2); } })
     };
     Object.keys(PANO).forEach(function (k) { sets[k].add(PANO[k]); });
+    dayPano('rooftop', function (g, w, h) { hillsP(g, w, h, [{ c: '#b4c6d6', y: 16, a: 7, f: 3, o: 1 }]); skylineDay(g, w, h, { base: -2, wmin: 10, wvar: 34, hmin: 4, hvar: 30, step: 5 }); hazeP(g, w, h, 'rgba(226,236,243,.4)', 9); });
+    dayPano('beach', function (g, w, h) { hillsP(g, w, h, [{ c: '#a9bdcf', y: 9, a: 5, f: 2, o: 2 }]); skylineDay(g, w, h, { base: -1, wmin: 6, wvar: 18, hmin: 1, hvar: 9, step: 4 }); hazeP(g, w, h, 'rgba(226,236,243,.4)', 5); });
+    dayPano('plaza', function (g, w, h) { hillsP(g, w, h, [{ c: '#b7c8d8', y: 20, a: 9, f: 2, o: 0.5 }, { c: '#93ab9c', y: 10, a: 5, f: 4, o: 2 }]); skylineDay(g, w, h, { base: -2, wmin: 8, wvar: 22, hmin: 2, hvar: 12, step: 4 }); hazeP(g, w, h, 'rgba(226,236,243,.4)', 7); });
+    dayPano('field', function (g, w, h) { hillsP(g, w, h, [{ c: '#bccbdb', y: 24, a: 10, f: 2, o: 0.3 }, { c: '#9db3ad', y: 15, a: 7, f: 3, o: 1.7 }, { c: '#7f9c7e', y: 7, a: 4, f: 5, o: 3 }]); for (var i = 0; i < 260; i++) { var tx2 = R() * w, ty2 = 1.5 + R() * 5.5; g.fillStyle = R() < 0.5 ? '#6c8a6c' : '#789a76'; g.beginPath(); g.arc(tx2, PY(ty2, h), 3 + R() * 4, 0, 6.3); g.fill(); } hazeP(g, w, h, 'rgba(226,236,243,.45)', 6); });
+    /* 12/15 호: 먼 배경은 Higgsfield로 만든 이미지(낮·밤). 좌우를 거울로 이어 붙인 원통, 위쪽은 하늘 돔으로 녹임 */
+    var BG = { field: { ar: 0.4092, d: ['#81aee5', '#bed4eb'], n: ['#080e1c', '#282d42'] }, plaza: { ar: 0.4178, d: ['#7ea6de', '#ccccd1'], n: ['#09142a', '#4d4353'] }, beach: { ar: 0.3962, d: ['#74abee', '#bdd6f0'], n: ['#000c21', '#354468'] }, rooftop: { ar: 0.4286, d: ['#81aae3', '#c5d3e3'], n: ['#0c1a33', '#4a4250'] } };
+    var bgFade = cvTex(4, 256, function (g, w, h) { var gr = g.createLinearGradient(0, 0, 0, h * 0.34); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#fff'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = gr; g.fillRect(0, 0, w, h * 0.34); });
+    var bgC1 = new T.Color(), bgC2 = new T.Color();
+    function loadBg(sp) {
+      var B = BG[sp]; if (!B || B.req || opts.white || opts.noBg) return; B.req = 1; B.m = {};
+      ['day', 'night'].forEach(function (tod) {
+        new T.TextureLoader().load((opts.bgBase || 'assets/bg/') + sp + '_' + tod + '.jpg', function (tx) {
+          tx.encoding = T.sRGBEncoding; tx.wrapS = T.RepeatWrapping; tx.repeat.set(2, 1); tx.anisotropy = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
+          var H = 2 * Math.PI * 185 / 4 * B.ar;
+          var m = new T.Mesh(new T.CylinderGeometry(185, 185, H, 96, 1, true), new T.MeshBasicMaterial({ map: tx, alphaMap: bgFade, transparent: true, opacity: 0, side: T.BackSide, fog: false, depthWrite: false, toneMapped: false }));
+          m.position.y = H / 2 - 1.2; m.renderOrder = -1; sets[sp].add(m); B.m[tod] = m;
+        });
+      });
+    }
     var SKYX = { rooftop: { mw: 0, moon: 0, st: 0.25 }, beach: { mw: 0.4, moon: 1, st: 0.7 }, plaza: { mw: 0.15, moon: 0, st: 0.5 }, field: { mw: 1, moon: 0, st: 1 } };
     /* 해변: 달빛 길 */
     var moonPathTex = cvTex(64, 512, function (g, w, h) { for (var i = 0; i < 260; i++) { var y = R() * h, a = Math.pow(1 - y / h, 0.6) * (0.25 + R() * 0.6), ww = 4 + R() * 26 * (1 - y / h * 0.7); g.fillStyle = 'rgba(255,245,225,' + a.toFixed(2) + ')'; g.fillRect(w / 2 - ww / 2 + (R() - 0.5) * 18 * (y / h), y, ww, 1 + R() * 2); } });
@@ -653,7 +679,7 @@
       stairs: function () { return grp(box(1.0, 0.2, 0.3, DRK, 0, 0.1, 0.3), box(1.0, 0.4, 0.3, DRK, 0, 0.2, 0), box(1.0, 0.6, 0.3, DRK, 0, 0.3, -0.3)); },
       podium: function () { return grp(box(0.6, 1.1, 0.45, WOOD, 0, 0.55, 0), box(0.7, 0.05, 0.5, WOOD, 0, 1.12, 0.02)); },
       chair: function () { return bChair(); },
-      rtable: function () { var t = grp(cyl(0.8, 0.8, 0.05, CRM, 0, 0.75, 0, 28), cyl(0.82, 0.8, 0.5, CLOTH2, 0, 0.5, 0, 28)); for (var a = 0; a < 6; a++) { var an = a / 6 * Math.PI * 2, c = bChair(); c.position.set(Math.sin(an) * 1.2, 0, Math.cos(an) * 1.2); c.rotation.y = an + Math.PI; t.add(c); } return t; },
+      rtable: function () { var t = grp(cyl(0.8, 0.8, 0.05, CRM, 0, 0.75, 0, 28), cyl(0.82, 0.8, 0.5, CLOTH2, 0, 0.5, 0, 28)); for (var a = 0; a < 6; a++) { var an = a / 6 * Math.PI * 2, c = bChair(); c.userData.seat = 1; c.position.set(Math.sin(an) * 1.2, 0, Math.cos(an) * 1.2); c.rotation.y = an + Math.PI; t.add(c); } return t; },
       dura: function () { return grp(box(1.8, 0.04, 0.8, CRM, 0, 0.74, 0), box(0.04, 0.72, 0.7, STEEL, -0.8, 0.36, 0), box(0.04, 0.72, 0.7, STEEL, 0.8, 0.36, 0)); },
       stand: function () { return grp(box(1.2, 0.04, 0.6, BLK, 0, 1.0, 0), box(0.05, 1.0, 0.05, BLK, -0.55, 0.5, -0.25), box(0.05, 1.0, 0.05, BLK, 0.55, 0.5, -0.25), box(0.05, 1.0, 0.05, BLK, -0.55, 0.5, 0.25), box(0.05, 1.0, 0.05, BLK, 0.55, 0.5, 0.25)); },
       sofa: function () { return grp(box(1.5, 0.4, 0.8, mat('#2b2b2d'), 0, 0.3, 0), box(1.5, 0.45, 0.18, mat('#2b2b2d'), 0, 0.72, -0.31), box(0.16, 0.3, 0.8, STEEL, -0.75, 0.55, 0), box(0.16, 0.3, 0.8, STEEL, 0.75, 0.55, 0)); },
@@ -690,7 +716,7 @@
     place('wc', [['wc', 15, 10.5, -1.2], ['wc', 15.8, 8.9, -1.2]]);
     /* ---------- 행사별 세팅 (오픈식·기공식·시상식·세미나·체육대회·돌잔치·플리마켓·포토부스) ---------- */
     var RED = mat('#b8242c', { roughness: 0.7 }), GOLD = mat('#c9a24a', { roughness: 0.35, metalness: 0.6 }), SAND = mat('#b89a6e', { roughness: 1 }), WHT2 = mat('#f7f7f4', { roughness: 0.6 }), BLUE = mat('#2f5f9e', { roughness: 0.7 });
-    function lite() { return grp(box(0.46, 0.05, 0.44, CRM, 0, 0.46, 0), box(0.46, 0.46, 0.05, CRM, 0, 0.7, -0.2), box(0.36, 0.44, 0.36, STEEL, 0, 0.22, 0)); }
+    function lite() { var c = grp(box(0.46, 0.05, 0.44, CRM, 0, 0.46, 0), box(0.46, 0.46, 0.05, CRM, 0, 0.7, -0.2), box(0.36, 0.44, 0.36, STEEL, 0, 0.22, 0)); c.userData.seat = 1; return c; }
     function rowsOf(g, rows, per, x0, gap, z0, dz, aisle) { for (var r = 0; r < rows; r++) for (var c = 0; c < per; c++) { var ch = lite(), x = x0 + c * gap + (c >= per / 2 ? aisle : 0); ch.position.set(x, 0, z0 + r * dz); ch.rotation.y = Math.PI; g.add(ch); } }
     BUILD.ribbon = function () { var g = grp(); [-2.6, 2.6].forEach(function (x) { g.add(cyl(0.04, 0.04, 1.05, GOLD, x, 0.52, 0, 8), cyl(0.18, 0.2, 0.04, GOLD, x, 0.02, 0, 16), cyl(0.07, 0.07, 0.06, GOLD, x, 1.06, 0, 10)); }); g.add(box(5.2, 0.09, 0.015, RED, 0, 1.0, 0)); for (var i = 0; i < 5; i++) { var f = new T.Mesh(new T.SphereGeometry(0.13, 10, 8), RED); f.position.set(-1.8 + i * 0.9, 1.0, 0.02); g.add(f); g.add(person(-1.8 + i * 0.9, -0.45, null, 0)); } return g; };
     BUILD.shovel = function () { var g = grp(box(4.6, 0.22, 0.9, WOOD, 0, 0.11, 0)); var s = new T.Mesh(new T.BoxGeometry(4.4, 0.18, 0.75), SAND); s.position.y = 0.3; g.add(s); for (var i = 0; i < 5; i++) { var x = -1.8 + i * 0.9, h = grp(cyl(0.02, 0.02, 1.0, WOOD, 0, 0.5, 0, 6), box(0.2, 0.26, 0.02, GOLD, 0, 0.02, 0), box(0.16, 0.04, 0.04, GOLD, 0, 1.0, 0)); h.position.set(x, 0.32, 0.12); h.rotation.x = -0.35; g.add(h); g.add(person(x, -0.6, null, 0)); } return g; };
@@ -879,6 +905,13 @@
       /* 사람 · 재미 요소는 물건을 피해서 */
       function avoid(x, z, m) { for (var it = 0; it < 6; it++) { var hit = null; for (var j = 0; j < LAY.obs.length; j++) { var o = LAY.obs[j], dx = x - o.x, dz = z - o.z, ox = o.hw + m - Math.abs(dx), oz = o.hd + m - Math.abs(dz); if (ox > 0 && oz > 0) { hit = [dx, dz, ox, oz]; break; } } if (!hit) break; if (hit[2] < hit[3]) x += (hit[0] < 0 ? -1 : 1) * (hit[2] + 0.02); else z += (hit[1] < 0 ? -1 : 1) * (hit[3] + 0.02); } return [x, z]; }
       ppl.forEach(function (p) { var a = avoid(p.x, p.z, 0.32); p.ax = a[0]; p.az = a[1]; });
+      /* 12/16 호: 테이블(의자)이 있으면 사람들은 서 있지 않고 의자에 앉아요 */
+      var seats = [], sq = new T.Quaternion(), sv = new T.Vector3(), se = new T.Euler(), sn = 0;
+      ['tset30', 'tset50', 'tset100', 'tset200', 'round', 'food', 'school', 'rows'].forEach(function (k) { if (!items[k] || !layOn(cur || {}, k) || LAY.hide[k]) return; var g = items[k].g, sc = g.scale.clone(); g.scale.set(1, 1, 1); g.position.y = 0; g.updateMatrixWorld(true);
+        (function walk(o) { if (o !== g && !o.visible) return; if (o.userData.seat) { o.getWorldPosition(sv); o.getWorldQuaternion(sq); se.setFromQuaternion(sq, 'YXZ'); seats.push({ x: sv.x, z: sv.z, ry: se.y, o: (k === 'rows' || k === 'school' ? 1000 : 0) + o.parent.children.indexOf(o) * 1.0 + (sn++) * 0.0001 }); return; } o.children.forEach(walk); })(g);
+        g.scale.copy(sc); });
+      seats.sort(function (a, b) { return a.o - b.o; }); LAY.seats = seats.length;
+      ppl.forEach(function (p, i) { p.seat = seats[i] || null; });
       [dino, shoulder, dog, bal].forEach(function (o) { var a = avoid(o.userData.bx0, o.userData.bz0, 1.0); o.userData.bx = a[0]; o.userData.bz = a[1]; });
     }
     var buildApi = {
@@ -931,7 +964,7 @@
       return [hx, 6.1, 0, 0.45, 0];
     }
     var LZP = { front: [0, 0, 0, 0, 0], top: [0, 7.5, 6, 0.9, 0], side: [-12, 2.5, 6, 0, Math.PI / 2], back: [0, 3, 15, 0, Math.PI] };
-    var DUSK = new T.Color(0x15171c); var DAYBG = new T.Color('#cfd5da'), DAYTOP = new T.Color('#5d9fd6'), DAYHOR = new T.Color('#d8e9f3'), DAYGLOW = new T.Color('#fff1d6');
+    var MTDAY = new T.Color('#34452f'); var DUSK = new T.Color(0x15171c); var DAYBG = new T.Color('#cfd5da'), DAYTOP = new T.Color('#5d9fd6'), DAYHOR = new T.Color('#d8e9f3'), DAYGLOW = new T.Color('#fff1d6');
     function frame(now) {
       if (!running) return; requestAnimationFrame(frame);
       var dt = Math.min(0.05, (now - prev) / 1000); prev = now; clock += dt; buildTick(clock);
@@ -958,7 +991,16 @@
       if (dd > 0.001) { scene.background.lerp(DAYBG, dd); scene.fog.color.copy(scene.background); scene.fog.density *= (1 - dd * 0.6); hemi.intensity += (1.05 - hemi.intensity) * dd; sun.intensity += ((outdoor ? 1.3 : 0.85) - sun.intensity) * dd; fill.intensity += (0.5 - fill.intensity) * dd; }
       if (sky.visible && SKY[curSpace]) { var skc = SKY[curSpace], skx = SKYX[curSpace] || { mw: 0, moon: 0, st: 1 }; skyU.top.value.set(skc[0]).lerp(DAYTOP, dd); skyU.hor.value.set(skc[1]).lerp(DAYHOR, dd); skyU.glow.value.set(skc[2]).lerp(DAYGLOW, dd); stars.material.opacity = 0.75 * skx.st * (1 - dd); skyU.moonOn.value = skx.moon * (1 - dd); skyU.mw.value = skx.mw * (1 - dd); }
       moonPath.visible = dd < 0.5;
-      if (opts.white) { var WB = opts.white === 'garden' ? 0xe8efe9 : 0xf3f3f0; st.dusk += ((on.dusk ? 1 : 0) - st.dusk) * k * 0.8; var dk = st.dusk; scene.background.set(WB); if (dk > 0.001) scene.background.lerp(DUSK, dk); scene.fog.color.copy(scene.background); scene.fog.density = 0.012; hemi.intensity = 1.15 - dk * 0.85; sun.intensity = 0.9 * (1 - dk * 0.85); fill.intensity = 0.6 - dk * 0.42; sky.visible = false; stars.visible = false; if (!whiteDone) { whiteDone = true; Object.keys(sets).forEach(function (kk) { sets[kk].traverse(function (o) { if (o.renderOrder === -1) o.visible = false; }); }); floorMat.color.set(opts.white === 'garden' ? 0xe4f0d2 : 0xdedcd6); if (reflector) reflector.visible = false; floorMat.transparent = false; floorMat.opacity = 1; floorMat.needsUpdate = true; } }
+      skyU.dayK.value = sky.visible ? dd : 0;
+      var BGc = BG[curSpace], bgOn = BGc && BGc.m && BGc.m.day && BGc.m.night && !opts.white;
+      if (bgOn) { BGc.k = Math.min(1, (BGc.k || 0) + dt * 1.5); BGc.m.day.material.opacity = dd * BGc.k; BGc.m.day.visible = dd > 0.01; BGc.m.night.material.opacity = (1 - dd) * BGc.k; BGc.m.night.visible = dd < 0.99;
+        bgC1.set(BGc.n[0]).lerp(bgC2.set(BGc.d[0]), dd); skyU.top.value.lerp(bgC1, BGc.k); skyU.hor.value.lerp(bgC1, BGc.k); skyU.glow.value.multiplyScalar(1 - BGc.k); skyU.mw.value *= (1 - BGc.k); skyU.moonOn.value *= (1 - BGc.k); skyU.dayK.value *= (1 - BGc.k); stars.material.opacity *= (1 - BGc.k * 0.6);
+        bgC1.set(BGc.n[1]).lerp(bgC2.set(BGc.d[1]), dd); scene.fog.color.lerp(bgC1, BGc.k * (0.12 + 0.88 * dd)); }
+      var PN = PANO[curSpace]; if (PN && PN.userData.day) { if (bgOn && BGc.k >= 1) { PN.visible = false; PN.userData.day.visible = false; } else { PN.material.opacity = 1 - dd; PN.visible = dd < 0.99; PN.userData.day.material.opacity = dd; PN.userData.day.visible = dd > 0.01; } }
+      var DF = DAYFLOOR[curSpace]; if (DF && !opts.white) { floorMat.color.copy(floorC).lerp(DF, dd); outerMat.color.copy(floorMat.color); }
+      if (outdoor && dd > 0.001 && !bgOn) { scene.fog.color.lerp(DAYHOR, dd * 0.8); scene.fog.density += 0.0016 * dd; } else if (outdoor && bgOn) scene.fog.density += 0.0016 * dd;
+      mountain.material.color.set('#0a0c0b').lerp(MTDAY, dd);
+      if (opts.white) { var WB = opts.white === 'garden' ? 0xe8efe9 : 0xf3f3f0; st.dusk += ((on.dusk ? 1 : 0) - st.dusk) * k * 0.8; var dk = st.dusk; scene.background.set(WB); if (dk > 0.001) scene.background.lerp(DUSK, dk); scene.fog.color.copy(scene.background); scene.fog.density = 0.012; hemi.intensity = 1.15 - dk * 0.85; sun.intensity = 0.9 * (1 - dk * 0.85); fill.intensity = 0.6 - dk * 0.42; sky.visible = false; stars.visible = false; outer.visible = false; if (!whiteDone) { whiteDone = true; Object.keys(sets).forEach(function (kk) { sets[kk].traverse(function (o) { if (o.renderOrder === -1) o.visible = false; }); }); floorMat.color.set(opts.white === 'garden' ? 0xe4f0d2 : 0xdedcd6); if (reflector) reflector.visible = false; floorMat.transparent = false; floorMat.opacity = 1; floorMat.needsUpdate = true; } }
       workLamps.forEach(function (l) { l.material.color.setScalar(1 - st.night * 0.85); });
       var lt = items.light.t, bt = beatFn ? Math.pow(1 - beatFn(), 2) : 0;
       heads.forEach(function (hd, i) {
@@ -989,7 +1031,7 @@
         var vis = M.t > 0.004; M.g.visible = vis; if (M.scenery) { M.scenery.visible = vis && !(key === 'wall' && curSpace === 'hall'); if (M.scenery.visible) M.scenery.scale.set(1, Math.max(0.001, Math.min(1, M.t * 1.4)), 1); }
         if (!vis) return; anyMap = true;
         var e2 = Math.max(0, Math.min(1, (M.t - 0.3) / 0.7));
-        M.surfaces.forEach(function (s) { var hallWall = (s === wl || s === wr || s === wb), outW = s === wo; s.visible = key !== 'wall' || (curSpace === 'hall' ? hallWall : outW); s.material.opacity = e2 * (s.userData.max || 1) * (0.75 + 0.25 * st.night + bt * 0.25); });
+        M.surfaces.forEach(function (s) { var hallWall = (s === wl || s === wr || s === wb), outW = s === wo; s.visible = key !== 'wall' || (curSpace === 'hall' ? hallWall : outW); s.material.opacity = e2 * (s.userData.max || 1) * (0.75 + 0.25 * st.night + bt * 0.25) * (1 - (st.day || 0) * 0.72); });
         M.rigs.forEach(function (r) { r.body.visible = !(key === 'wall' && curSpace !== 'hall'); r.beam.visible = false; r.beam.material.opacity = e2 * r.beam.userData.max * (0.6 + st.haze * 0.8); });
       });
       mountain.visible = curSpace === 'plaza' || (maps.mountain.t > 0.004);
@@ -1003,11 +1045,12 @@
       if (fun.visible) { var fb = beatFn ? Math.pow(1 - beatFn(), 2) : Math.abs(Math.sin(clock * 3.6)) * 0.6, ft = fun.userData.t; fun.scale.setScalar(Math.max(0.001, ft)); var wo = items.rwed.t; [dino, shoulder, dog, bal].forEach(function (o) { o.position.x = o.userData.bx + (o.userData.bx < 0 ? -2.6 : 2.6) * wo; o.position.z = o.userData.bz + 3.5 * wo; }); dino.position.y = fb * 0.22 * (0.3 + st.party); dino.rotation.z = Math.sin(clock * 2.4) * 0.12; kidP.rotation.y = Math.PI + Math.sin(clock * 1.7) * 0.6; kidP.position.y = 1.6 + fb * 0.08; dog.userData.tail.rotation.z = Math.sin(clock * 14) * 0.6; dog.position.y = Math.abs(Math.sin(clock * 5)) * 0.06; bal.children.forEach(function (c, ci) { if (ci > 0 && c.geometry.type === 'SphereGeometry') c.position.x += Math.sin(clock * 1.3 + ci) * 0.0015; }); }
       /* crowd */
       var target = Math.max(6, Math.min(MAXC, on.people <= 1000 ? Math.round(on.people / 5.6) : on.people <= 10000 ? Math.round(180 + (on.people - 1000) / 12) : Math.round(930 + (on.people - 10000) / 24)));
+      if (LAY.seats) target = LAY.seats >= on.people * 0.5 ? Math.min(MAXC, LAY.seats, Math.round(on.people)) : Math.min(MAXC, Math.max(target, LAY.seats)); /* 자리가 넉넉하면 모두 앉고, 큰 행사에 테이블 몇 개면 앉은 사람 + 서 있는 사람 */
       var wedOn = items.rwed.t > 0.2; var crowdK = 1 + 1.25 * (items.mega ? items.mega.t : 0) * (curSpace === 'field' ? 1 : 0);
       for (var i2 = 0; i2 < MAXC; i2++) {
         var p2 = ppl[i2], want2 = i2 < target ? 1 : 0; p2.t += (want2 - p2.t) * Math.min(1, dt * 5);
         var s2 = p2.t * p2.s, bob = (beatFn ? Math.pow(1 - beatFn(), 2) * (0.6 + 0.4 * Math.sin(p2.ph + i2)) * 0.18 : Math.abs(Math.sin(clock * 4.2 * p2.sp + p2.ph)) * 0.12) * st.party;
-        var px = (p2.ax !== undefined ? p2.ax : p2.x) * crowdK, pz = (p2.az !== undefined ? p2.az : p2.z) * crowdK + (crowdK - 1) * 6; if (wedOn) { var ddx = px, ddz = pz - RC, dd = Math.sqrt(ddx * ddx + ddz * ddz); if (dd < 3.8) { var kf = 3.8 / Math.max(0.3, dd); px = ddx * kf; pz = RC + ddz * kf; } if (pz > RC + 2.4 && Math.abs(px) < 1.7) px = (px < 0 ? -1 : 1) * (1.7 + Math.abs(px) * 0.6); } var dn = p2.dn, dph = clock * 2.1 * p2.sp + p2.ph, lean = 0, tw = 0; if (dn === 1) lean = Math.sin(dph) * 0.12 * st.party; else if (dn === 2) tw = Math.sin(dph * 0.7) * 0.5 * st.party; else if (dn === 3) bob *= 1.9; else if (dn === 4) bob *= 0.35; dummy.position.set(px, bob, pz); dummy.scale.setScalar(Math.max(0.0001, s2)); dummy.rotation.set(0, p2.ry + tw, lean); dummy.updateMatrix(); var cs = crowdSty[i2 % 4], sl = (i2 / 4) | 0; for (var cp = 0; cp < 5; cp++) cs[cp].setMatrixAt(sl, dummy.matrix); if (i2 % 7 === 0 && (i2 / 7) < PH) { var pi3 = (i2 / 7) * 3, upn = want2 && p2.t > 0.6 && ((i2 * 13 + Math.floor(clock * 0.25)) % 5 === 0); phP[pi3] = px + 0.2; phP[pi3 + 1] = upn ? 2.02 + bob : -99; phP[pi3 + 2] = pz + 0.05; }
+        var px = (p2.ax !== undefined ? p2.ax : p2.x) * crowdK, pz = (p2.az !== undefined ? p2.az : p2.z) * crowdK + (crowdK - 1) * 6; if (wedOn) { var ddx = px, ddz = pz - RC, dd = Math.sqrt(ddx * ddx + ddz * ddz); if (dd < 3.8) { var kf = 3.8 / Math.max(0.3, dd); px = ddx * kf; pz = RC + ddz * kf; } if (pz > RC + 2.4 && Math.abs(px) < 1.7) px = (px < 0 ? -1 : 1) * (1.7 + Math.abs(px) * 0.6); } var dn = p2.dn, dph = clock * 2.1 * p2.sp + p2.ph, lean = 0, tw = 0; if (dn === 1) lean = Math.sin(dph) * 0.12 * st.party; else if (dn === 2) tw = Math.sin(dph * 0.7) * 0.5 * st.party; else if (dn === 3) bob *= 1.9; else if (dn === 4) bob *= 0.35; var st2 = p2.seat; if (st2) { px = st2.x; pz = st2.z; dummy.position.set(px, 0.5 - 0.9 * p2.s + bob * 0.12, pz); dummy.scale.setScalar(Math.max(0.0001, s2)); dummy.rotation.set(0, st2.ry + tw * 0.25, 0); } else { dummy.position.set(px, bob, pz); dummy.scale.setScalar(Math.max(0.0001, s2)); dummy.rotation.set(0, p2.ry + tw, lean); } dummy.updateMatrix(); var cs = crowdSty[i2 % 4], sl = (i2 / 4) | 0; for (var cp = 0; cp < 5; cp++) cs[cp].setMatrixAt(sl, dummy.matrix); if (i2 % 7 === 0 && (i2 / 7) < PH) { var pi3 = (i2 / 7) * 3, upn = want2 && p2.t > 0.6 && ((i2 * 13 + Math.floor(clock * 0.25)) % 5 === 0); phP[pi3] = px + 0.2; phP[pi3 + 1] = upn && !st2 ? 2.02 + bob : -99; phP[pi3 + 2] = pz + 0.05; }
       }
       crowdParts.forEach(function (im) { im.instanceMatrix.needsUpdate = true; });
       phGeo.attributes.position.needsUpdate = true; phones.material.opacity = st.night * st.party * (0.55 + 0.45 * Math.sin(clock * 9));
@@ -1017,7 +1060,7 @@
       if (!plan && !dragging && !reduce && now - lastMove > 2500) tAz += dt * (focusOn ? 0.025 : (opts.demo ? 0.08 : 0.04));
       var kk = Math.min(1, dt * (focusOn ? 2.2 : 6));
       az += (tAz - az) * kk; pol += (tPol - pol) * kk; rad += (tRad - rad) * Math.min(1, dt * 2.2); zm += (tZm - zm) * Math.min(1, dt * 6); look.lerp(tLook, Math.min(1, dt * 2.2));
-      var cx2 = look.x + Math.sin(az) * Math.sin(pol) * rad * zm, cy2 = look.y + Math.cos(pol) * rad * zm, cz2 = look.z + Math.cos(az) * Math.sin(pol) * rad * zm;
+      var rz = Math.min(rad * zm, 150); var cx2 = look.x + Math.sin(az) * Math.sin(pol) * rz, cy2 = look.y + Math.cos(pol) * rz, cz2 = look.z + Math.cos(az) * Math.sin(pol) * rz;
       if (curSpace === 'hall' && !plan) { cx2 = Math.max(-HW + 0.8, Math.min(HW - 0.8, cx2)); cz2 = Math.max(HB + 0.8, Math.min((LAY.hf || HF) - 0.8, cz2)); cy2 = Math.min(HH - 1.2, cy2); }
       cam.position.set(cx2, Math.max(0.6, cy2), cz2); cam.lookAt(look);
       hall.children[4].visible = !plan; /* 위에서 볼 때는 지붕을 걷어요 */
@@ -1028,8 +1071,8 @@
     requestAnimationFrame(frame);
     document.addEventListener('visibilitychange', function () { var vis = !document.hidden; if (vis && !running) { running = true; prev = performance.now(); requestAnimationFrame(frame); } else if (!vis) running = false; });
     function setSpace(sp) {
-      curSpace = sp; Object.keys(sets).forEach(function (kk) { sets[kk].visible = kk === sp; });
-      var F = FLOORS[sp] || FLOORS.hall; floorMat.map = F.map; floorMat.color.set(F.c); floorMat.needsUpdate = true; if (reflector && !lowQ) { reflector.visible = F.refl; floorMat.transparent = F.refl; floorMat.opacity = F.refl ? 0.8 : 1; }
+      curSpace = sp; loadBg(sp); Object.keys(sets).forEach(function (kk) { sets[kk].visible = kk === sp; });
+      var F = FLOORS[sp] || FLOORS.hall; floorMat.map = F.map; floorMat.color.set(F.c); floorC.set(F.c); floorMat.needsUpdate = true; outer.visible = !!OUTER[sp]; if (OUTER[sp]) { if (!outerMaps[sp]) { var om = F.map.clone(); om.repeat.set(F.map.repeat.x * 2.3, F.map.repeat.y * 2.3); om.needsUpdate = true; outerMaps[sp] = om; } outerMat.map = outerMaps[sp]; outerMat.color.set(F.c); outerMat.needsUpdate = true; } if (reflector && !lowQ) { reflector.visible = F.refl; floorMat.transparent = F.refl; floorMat.opacity = F.refl ? 0.8 : 1; }
       var sk = SKY[sp], sx = SKYX[sp]; sky.visible = !!sk; stars.visible = !!sk; if (sk) { skyU.top.value.set(sk[0]); skyU.hor.value.set(sk[1]); skyU.glow.value.set(sk[2]); skyU.mw.value = sx.mw; skyU.moonOn.value = sx.moon; stars.material.opacity = 0.75 * sx.st; scene.background = null; } else scene.background = BASE.clone();
       if (!scene.background) scene.background = new T.Color(0, 0, 0);
     }

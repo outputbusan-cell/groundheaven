@@ -13,6 +13,7 @@
 /* QR·링크로 ?pre= ?scale= 이 붙어 오면 바로 3D 세팅룸으로 */
 (function () { var h = location.hash; if (/^#pre-[a-z_]+$/.test(h)) location.replace('room.html' + h); })();
 </script>
+<link rel="preload" as="image" href="assets/buildup_hq.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap">
@@ -39,7 +40,7 @@ h1 em{font-style:normal;color:var(--a)}
 .lead{margin:14px 0 0;font-size:clamp(15px,4.1vw,19px);line-height:1.6;color:rgba(247,247,244,.88);max-width:560px}
 .go{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:440px;min-height:58px;margin-top:14px;padding:0 22px;border-radius:14px;background:var(--a);color:var(--k);font-size:17px;font-weight:900;text-decoration:none;letter-spacing:-.02em}
 .go span{font-size:22px}
-.cap{margin:10px 0 0;font-size:11px;color:rgba(247,247,244,.55)}
+.cap{margin:10px 0 0;font-size:12px;color:rgba(247,247,244,.55)}
 
 .evmain{display:block;margin-top:22px;padding:18px 20px;border-radius:14px;background:var(--a);color:var(--k);text-decoration:none}
 .evmain small{display:block;font-size:12px;font-weight:700}
@@ -66,22 +67,22 @@ h1 em{font-style:normal;color:var(--a)}
 .rows li.tot b{font-size:17px}.rows li.tot em{font-size:clamp(18px,5vw,22px)}
 .q3{margin-top:22px;display:grid;gap:18px}
 .q3 h3{margin:0 0 8px;font-size:14px;font-weight:900;letter-spacing:-.02em}
-.q3 h3 small{font-weight:500;color:var(--mute);margin-left:6px}
+.q3 h3 small{font-size:12px;font-weight:500;color:var(--mute);margin-left:6px}
 .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .seg.two{grid-template-columns:1fr 1fr}
 .seg button{min-height:54px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:16px;font-weight:900;letter-spacing:-.02em;cursor:pointer;color:var(--k);padding:6px}
-.seg button em{display:block;font-style:normal;font-size:11px;font-weight:500;color:var(--mute);margin-top:2px}
+.seg button em{display:block;font-style:normal;font-size:12px;font-weight:500;color:var(--mute);margin-top:2px}
 .seg button[aria-pressed="true"]{background:var(--k);color:var(--p);border-color:var(--k)}
 .seg button[aria-pressed="true"] em{color:rgba(247,247,244,.75)}
 .fp{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:end;padding:14px;border-radius:14px;background:#fff;border:1.5px solid var(--line)}
 .fp output{display:block;font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:-.04em;line-height:1}
 .fp input{width:100%;height:44px;margin:6px 0 0;accent-color:#0B0B0B}
-.fp .fl{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+.fp .fl{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
 .fp p{margin:8px 0 0;font-size:13px;line-height:1.5;font-weight:700}
 .fp svg{width:92px;height:110px;display:block}
 .who{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;margin:18px 0 0;padding:12px;border-radius:12px;background:#0B0B0B;color:#F7F7F4;text-decoration:none}
 .who img{width:84px;height:104px;object-fit:cover;border-radius:8px;display:block}
-.who small{display:block;font-size:11px;font-weight:700;color:#C8F52B}
+.who small{display:block;font-size:12px;font-weight:700;color:#C8F52B}
 .who b{display:block;margin-top:2px;font-size:18px;font-weight:900;letter-spacing:-.03em}
 .who p{margin:4px 0 0;font-size:12px;line-height:1.5;color:rgba(247,247,244,.75)}
 .who u{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;text-decoration:none;border-bottom:1px solid #C8F52B}
@@ -102,7 +103,7 @@ h1 em{font-style:normal;color:var(--a)}
 .tile b{display:block;font-size:clamp(26px,7vw,40px);font-weight:900;letter-spacing:-.04em;line-height:1}
 .tile b small{font-size:.5em;font-weight:700;margin-left:2px}
 .tile span{display:block;margin-top:6px;font-size:13px;font-weight:700;line-height:1.35}
-.tile i{position:absolute;z-index:1;right:10px;top:10px;font-style:normal;font-size:11px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(11,11,11,.6);color:var(--p)}
+.tile i{position:absolute;z-index:1;right:10px;top:10px;font-style:normal;font-size:12px;font-weight:700;padding:5px 9px;border-radius:999px;background:rgba(11,11,11,.6);color:var(--p)}
 .tile.fest i{background:var(--a);color:var(--k)}
 
 /* 3. 맡길 수 있는 일 */
@@ -134,8 +135,8 @@ h1 em{font-style:normal;color:var(--a)}
 .cts{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
 @media(min-width:820px){.cts{grid-template-columns:repeat(3,1fr)}}
 .cts li{border:1px solid rgba(247,247,244,.25);border-radius:12px;padding:10px 14px}
-.cts small{display:block;font-size:11px;font-weight:700;color:#C8F52B}
-.cts a{display:flex;align-items:center;min-height:32px;font-size:16px;font-weight:900;text-decoration:none;color:#F7F7F4}
+.cts small{display:block;font-size:12px;font-weight:700;color:#C8F52B}
+.cts a{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:900;text-decoration:none;color:#F7F7F4}
 .by{margin:14px 0 0;font-size:13px;color:rgba(247,247,244,.7)}
 .foot{margin-top:36px;padding-top:16px;border-top:1px solid rgba(247,247,244,.2);font-size:12px;color:rgba(247,247,244,.6);display:flex;flex-wrap:wrap;gap:6px 16px}
 .foot a{min-height:44px;display:inline-flex;align-items:center}
@@ -153,6 +154,21 @@ h1 em{font-style:normal;color:var(--a)}
 .vsnd{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(11,11,11,.6);color:#F7F7F4;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .vplay{display:none;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:rgba(11,11,11,.7);color:#F7F7F4;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .vplay.on{display:inline-flex}
+
+/* 12/14 작업본: 제목 줄 등장 · 누름 · 작은 글자 12px */
+h1 span{display:block}
+@media (prefers-reduced-motion:no-preference){
+  h1 span{animation:nkup .7s cubic-bezier(.2,.7,.2,1) both}
+  h1 span:nth-child(2){animation-delay:.08s}h1 span:nth-child(3){animation-delay:.16s}
+  .go,.btn,.evmain,.evg a,.seg button,.ct,.pkimg span{transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+  .go:active,.btn:active,.evmain:active,.evg a:active,.seg button:active,.ct:active{transform:scale(.97)}
+}
+@keyframes nkup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.cap,.seg button em,.fp .fl,.who small,.who p,.cts small,.tile i{font-size:12px}
+.tag{font-size:12px;font-family:var(--mono);letter-spacing:.04em}
+.sec .sub{font-size:15px}
+.evmain small{font-size:13px}
+@media(max-width:374px){.top{padding:0 16px}.hgrid,.wrap{padding:0 16px}.evg b{font-size:15px}}
 </style>
 </head>
 <body>
@@ -161,14 +177,14 @@ h1 em{font-style:normal;color:var(--a)}
 <div class="top"><a class="logo" href="index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="11" cy="15" r="11" fill="#F7F7F4"/><circle cx="17" cy="10" r="8" fill="#C8F52B"/></svg>낙원동산</a><span class="tag">3D로 먼저 세워 보기</span></div>
 <div class="hgrid">
 <div class="vbox">
-<img class="poster" src="assets/buildup_hq.jpg" alt="">
-<video id="hv" autoplay muted loop playsinline preload="auto" poster="assets/buildup_hq.jpg" aria-label="3D 세팅룸 실제 화면: 옵션을 하나씩 더하면 1명에서 10,000명 무대까지 커지는 영상"><source src="assets/buildup_hq.mp4" type="video/mp4"></video>
+<img class="poster" src="assets/buildup_hq.jpg" alt="" fetchpriority="high" decoding="async">
+<video id="hv" autoplay muted loop playsinline preload="metadata" poster="assets/buildup_hq.jpg" aria-label="3D 세팅룸 실제 화면: 옵션을 하나씩 더하면 1명에서 10,000명 무대까지 커지는 영상"><source src="assets/buildup_m.mp4" type="video/mp4" media="(max-width:600px)"><source src="assets/buildup_hq.mp4" type="video/mp4"></video>
 <div class="vbtns"><button type="button" class="vplay" id="vplay"><span aria-hidden="true">▶</span>영상 재생</button><button type="button" class="vsnd" id="vsnd" aria-pressed="false">소리 켜기</button></div>
 </div>
 <div class="hin">
-<h1>집들이부터<br>페스티벌까지,<br><em>무엇이든 설레게.</em></h1>
+<h1><span>집들이부터</span><span>페스티벌까지,</span><span><em>무엇이든 설레게.</em></span></h1>
 <p class="lead">3D로 먼저 세워 보고, 금액까지 보고 맡겨요.</p>
-<a class="go" href="#types">내 행사 골라 보기 <span aria-hidden="true">↓</span></a>
+<a class="go" href="room.html?pre=corp_full">3D로 바로 해 보기 <span aria-hidden="true">→</span></a>
 <p class="cap">영상은 낙원동산 3D 세팅룸 실제 화면 · 진행 (주)어썸패밀리</p>
 </div>
 </div>
@@ -200,19 +216,19 @@ h1 em{font-style:normal;color:var(--a)}
 <p class="sub">인원 · 식사 방식 · 1인 금액. 고르는 대로 금액이 바로 바뀌어요.</p>
 <div class="q3">
 <div><h3>몇 명이 오나요</h3><div class="seg" id="qN"><button type="button" data-n="50">50명</button><button type="button" data-n="100" aria-pressed="true">100명</button><button type="button" data-n="200">200명</button><button type="button" data-n="300">300명</button></div></div>
-<div><h3>식사는 어떻게</h3><div class="seg two" id="qF"><button type="button" data-f="sitbuf">뷔페식<em>원탁에 앉아 · 뷔페 라인</em></button><button type="button" data-f="serve" aria-pressed="true">코스 요리식<em>자리로 한 코스씩</em></button></div></div>
+<div><h3>식사는 어떻게</h3><div class="seg two" id="qF"><button type="button" data-f="sitbuf" aria-pressed="true">뷔페식<em>원탁에 앉아 · 뷔페 라인</em></button><button type="button" data-f="serve">코스 요리식<em>자리로 한 코스씩</em></button></div></div>
 <div><h3>1인 식사 금액<small>3만~10만 원</small></h3>
 <div class="fp"><div><output id="fpOut">30,000원</output><input type="range" id="fpIn" min="30000" max="100000" step="5000" value="30000" aria-label="1인 식사 금액"><div class="fl"><span>3만</span><span>5만</span><span>7만</span><span>10만</span></div><p id="fpTxt"></p></div><svg id="fpSvg" viewBox="0 0 92 110" aria-hidden="true"></svg></div></div>
 </div>
 <a class="pkimg" id="pk3d" href="room.html?pre=corp_full" style="margin-top:22px"><img src="assets/full.jpg" alt="3D 세팅룸: 원탁 100명, 트러스 무대, LED, 포토월이 놓인 기업 송년회"><span>이 구성 3D로 보기 →</span></a>
 <ul class="rows">
-<li><b>음향 · 조명</b><em>5,000,000원</em><small>행사 음향(라인어레이·서브) · 무대조명 세트 · 오퍼레이터</small></li>
-<li><b>디렉팅</b><em>3,000,000원</em><small>기획 · 연출 총괄 · 큐시트 · 리허설</small></li>
-<li><b id="rFn">식사 · 코스 요리식</b><em id="rF">3,000,000원</em><small id="rFs">100명 × 30,000원 · 웰컴 드링크 · 디저트 · 서빙 · 테이블 스타일링은 메뉴와 함께 안내</small></li>
+<li><b>음향 · 조명</b><em>2,900,000원</em><small>행사 음향(150~300명) · 무대조명 세트 · 오퍼레이터</small></li>
+<li><b>현장 진행</b><em>1,500,000원</em><small>당일 운영 총괄 · 기획 · 연출 디렉팅은 규모에 따라 300,000원~3,000,000원 추가</small></li>
+<li><b id="rFn">식사 · 뷔페식</b><em id="rF">3,000,000원</em><small id="rFs">100명 × 30,000원 · 한식 · 양식 기본 뷔페</small></li>
 <li><b>손님 맞이</b><em class="q">견적 문의</em><small>접수 데스크 · 포토월 · 포토부스 · 원탁 세트 · 단상</small></li>
-<li><b>무대 · 트러스 · LED 더하기</b><em class="q">+3,150,000원</em><small>중형 무대 · 사각 트러스 · LED 스크린 · DJ 부스 · 원하면 3D에서 더하세요</small></li>
+<li><b>무대 · 트러스 · LED 더하기</b><em class="q">+3,450,000원</em><small>중형 무대 · 사각 트러스 · LED 스크린 · DJ 부스 · 원하면 3D에서 더하세요</small></li>
 <li><b>행사 홍보</b><em class="q">견적 문의</em><small>초대장 · 릴스 영상 · SNS 게시물</small></li>
-<li class="tot"><b>합계</b><em id="rT">11,000,000원부터</em><small>+ 손님 맞이 · 행사 홍보는 날짜·장소를 받고 한 번에 견적</small></li>
+<li class="tot"><b>합계</b><em id="rT">7,400,000원부터</em><small>라인어레이 · 대형 조명 · 디렉팅까지 맡기는 풀 연출은 11,000,000원부터</small></li>
 </ul>
 <p class="pnote">시작가 · VAT 기준 확인 중 · 메뉴는 상담 때 확정 · 대관료 별도</p>
 <a class="who" href="director/"><img src="assets/director-minho.jpg" alt="디제이 부스에 선 크리에이티브 디렉터 김민호" loading="lazy"><div><small>이 구성을 맡을 사람 · 진행 (주)어썸패밀리</small><b>크리에이티브 디렉터 <span class="dname">김민호</span></b><p>2011년부터 행사 기획·운영 · 부산국제영화제 VIP 행사 · 콘크리트 정글 · 부산시립미술관 뮤지엄 나잇</p><u>지난 작업 보기 ↗</u></div></a>
@@ -235,9 +251,12 @@ h1 em{font-style:normal;color:var(--a)}
 <p class="sub">장소만 정해 오세요. 나머지는 저희가 합니다.</p>
 <ul class="jobs">
 <li><b>기획 · 연출 · 현장 운영</b><span>식순, 큐시트, 리허설, 당일 진행까지</span></li>
+<li><b>아티스트 · MC 섭외</b><span>사회자, DJ, 가수, 밴드, 연사까지 대신 섭외해요</span></li>
 <li><b>무대 · 음향 · 조명 · LED</b><span>단상 하나부터 페스티벌 무대 건설까지</span></li>
 <li><b>미디어 매핑</b><span>건물 외벽, 바닥, 벽에 회사 이야기를 영상으로</span></li>
-<li><b>의자 · 테이블 · 발전기</b><span>필요한 비품은 저희가 대신 구해 드려요</span></li>
+<li><b>렌탈 전부</b><span>의자, 테이블, 천막, 발전기, 화장실까지 대신 구해 드려요</span></li>
+<li><b>식사 · 케이터링</b><span>뷔페, 코스, 스탠딩, 음료 바</span></li>
+<li><b>공간 찾기</b><span>부산 공간 145곳, 대관 문의와 조건 확인도 저희가</span></li>
 <li class="hl"><b>행사 홍보 · 마케팅</b><span>초대장, 릴스 영상, SNS 게시물까지</span></li>
 </ul>
 </div></section>
@@ -252,7 +271,7 @@ h1 em{font-style:normal;color:var(--a)}
 
 <script>
 (function () {
-  var N = 100, F = 'serve', P = 30000, BASE = 5000000 + 3000000;
+  var N = 100, F = 'sitbuf', P = 30000, BASE = 2900000 + 1500000;
   var M = { serve: ['3코스 · 전채 · 메인 · 디저트', '4코스 · 수프가 더해져요', '5코스 · 생선 요리가 더해져요', '6코스 · 생선과 고기 메인 둘 다'], sitbuf: ['한식 · 양식 기본 뷔페', '회 · 초밥 코너가 더해져요', '즉석 스테이크 코너가 더해져요', '호텔식 디저트 코너까지'] };
   var won = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '원'; };
   var $ = function (id) { return document.getElementById(id); };
@@ -264,7 +283,7 @@ h1 em{font-style:normal;color:var(--a)}
     $('fpSvg').innerHTML = h;
   }
   function upd() {
-    var food = N * P, nm = F === 'serve' ? '코스 요리식' : '뷔페식';
+    if (F === 'serve' && P < 50000) { P = 50000; $('fpIn').value = P; } var food = N * P, nm = F === 'serve' ? '코스 요리식' : '뷔페식';
     $('fpOut').textContent = won(P); $('fpTxt').textContent = M[F][lv() - 1];
     $('rFn').textContent = '식사 · ' + nm; $('rF').textContent = won(food);
     $('rFs').textContent = N + '명 × ' + won(P) + ' · ' + M[F][lv() - 1];
@@ -296,5 +315,6 @@ h1 em{font-style:normal;color:var(--a)}
   tryPlay(); setTimeout(tryPlay, 300); setTimeout(tryPlay, 1000); setTimeout(function () { if (v.paused) pb.classList.add('on'); }, 2500);
 })();
 </script>
+<script src="vendor/beta.js" defer></script>
 </body>
 </html>
