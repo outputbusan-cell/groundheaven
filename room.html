@@ -278,7 +278,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
   /* 가격: 사이트에 이미 공개된 시작가만. 근거 없는 금액은 0 = 견적 문의 · 인스타 DM */
   var ITEMS = {
     small: { n: '스피커 세트', d: '150명까지 · 무선마이크', p: 550000 },
-    large: { n: '행사 음향', d: '150~300명 · 서브 · 오퍼레이터', p: 1800000 },
+    large: { n: '행사 음향', d: '서브우퍼 · 오퍼레이터', p: 1800000 },
     dj: { n: 'DJ 부스', d: 'DJ 장비 · 테이블', p: 350000 },
     band: { n: '밴드 백라인', d: '드럼 · 앰프', p: 450000 },
     vocal: { n: '보컬 공연', d: '가수 · 무선 마이크 · 모니터 스피커', p: 0 },
@@ -374,7 +374,16 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
   var SPNOTE = { hall: '창고형 · 지하', rooftop: '도시 야경', beach: '바다 앞', plaza: '잔디 · 광장', field: '수천 명 · 야외' };
   var TIERS = { none: ['장비만', '진행은 직접'], plan: ['현장 진행 맡기기', '당일 운영 총괄'], onsite: ['디렉팅까지 맡기기', '기획 · 연출 · 큐시트 · 리허설'] };
   var DELIVERY = 450000;
-  var DIRMIN = 300000, DIRMAX = 3000000, RUN = 1500000; /* 12/16 호: 디렉팅은 고른 금액에 따라 30만~300만 원, 현장 진행 150만 원에 더함 */
+  var DIRMIN = 300000, DIRMAX = 3000000, RUN = 1500000;
+  /* 12/22 호: 규모별 세 단. 1단 50명까지 = 스피커 세트 + DJ 부스 + 설치·배송 135만 / 2단 51~150명 = 음향 100만 + 조명 80만 + 진행 100만 + 이동·세팅 45만(12/24 호) / 3단 151명부터와 기업 = 음향 180만 + 조명 110만 + 진행 150만 */
+  var BANDP = { large: [1000000, 1800000], light: [800000, 1100000], run: [1000000, 1500000] };
+  function band() { return S.corp ? 3 : S.people <= 50 ? 1 : S.people <= 150 ? 2 : 3; }
+  function rePrice() { var hi = band() === 3 ? 1 : 0; ITEMS.large.p = BANDP.large[hi]; ITEMS.light.p = BANDP.light[hi]; RUN = BANDP.run[hi];
+    [['[data-k="large"] em', won(ITEMS.large.p)], ['[data-k="light"] em', won(ITEMS.light.p)], ['.c[data-tier="plan"] em', won(RUN) + '부터']].forEach(function (x) { var e = document.querySelector(x[0]); if (e && !ITEMS.large.ex) e.textContent = x[1]; }); }
+  function autoBase(first) { var b = band();
+    if (b === 1) { if (S.sound !== 'small') S.sound = 'small'; S.dj = true; S.delivery = true; S.light = false; if (S.tier === 'plan' && !first) S.tier = 'none'; }
+    else { S.sound = 'large'; S.light = true; if (S.tier === 'none') S.tier = 'plan'; if (b === 2) S.delivery = true; } }
+  function setPeople(n) { var b0 = band(); S.people = Math.max(20, Math.min(50000, n)); var b1 = band(); if (b0 !== b1 && S.sound !== 'none') { autoBase(false); tidyOverlap(); toast(b1 === 1 ? '50명까지 구성으로 맞췄어요' : b1 === 2 ? '51~150명 구성으로 맞췄어요' : '151명부터 구성으로 맞췄어요'); } } /* 12/16 호: 디렉팅은 고른 금액에 따라 30만~300만 원, 현장 진행 150만 원에 더함 */
   var VENUES = [
     { n: '컴피팔레트 부산', a: '서면 전포 · 지하 60평', f: '대관료 확인 후 안내', sp: 'hall', p: 120 },
     { n: '포디움다이브', a: '광안리 · 지하 170~200평', f: '대관료 확인 후 안내', sp: 'hall', p: 300 },
@@ -398,7 +407,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
   VEN_ALL.forEach(function (r) { VENUES.push({ n: r[0], a: (r[1] ? r[1] + ' · ' : '') + r[3], f: '대관 조건 확인 필요', sp: r[4], p: r[5], t: r[2] }); });
   var VF = { rec: '추천', wed: '웨딩홀', hotel: '호텔', party: '파티룸', cafe: '카페·갤러리', pub: '공공·컨벤션', out: '야외', etc: '스튜디오·기타' }, vf = 'rec';
   var S = { space: 'hall', people: 120, food: '', fpp: 30000, conf: false, office: false, props: false, fstyle: false, fdessert: false, fbox: false, fdrink: false, fstaff: false, sound: 'none', dj: false, band: false, vocal: false, stage: false, stageSize: 'm', truss: 'none', fest: false, mega: false, rwed: false, laser: false, light: false, haze: false, rig: false, car: false, tech: false, intercom: false, interp: false, gen: false, chairs: false, tables: false, tent: false, linearr: false, mover: false, monitor: false, podium: false, tv: false, lounge: false, standt: false, bar: false, showcase: false, banner: false, plants: false, cherry: false, para: false, wc: false, ftent: false, shade: false, tset30: false, tset50: false, tset100: false, tset200: false, rows: false, school: false, round: false, ribbon: false, shovel: false, award: false, carpet: false, recep: false, wreath: false, arch: false, booth: false, pwall: false, dol: false, market: false, track: false, day: true, led: false, projector: false, laptop: false, mapop: false, mapping: 'none', mapAll: false, vis: 'berlin', lpos: 'front', tier: 'none', delivery: false, venue: 0 };
-  S.mini = 0; /* 12/26 호: 50명 이하 세 행사(하우스 파티·작은 송년회·집들이)만 작은 구성. 값 = 기본 구성 금액, VAT 별도 */
+  S.corp = false; /* 기업 묶음은 인원과 상관없이 3단 금액 */
   var BLANK = JSON.parse(JSON.stringify(S));
   var SCALES = [
     { id: 1, n: '조금씩', t: '작은 조합', sub: 'DJ 조금 · 바닥 매핑 조금 · 헤이즈', s: { space: 'hall', people: 60, sound: 'small', dj: true, haze: true, mapping: 'floor', laptop: true, delivery: true }, f: { az: 0.45, pol: 1.5, rad: 11, x: 0, y: 1.6, z: 0 } },
@@ -408,18 +417,18 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
     { id: 5, n: '페스티벌', t: '세계 최대급 페스티벌', sub: '메인 + 사이드 무대 · 레이저 · 불꽃 · 드론쇼 · 50,000명', s: { space: 'field', people: 50000, laser: true, mega: true, sound: 'large', dj: true, band: true, light: true, haze: true, rig: true, fest: true, ftent: true, shade: true, wc: true, gen: true, mapping: 'mountain', mapAll: true, laptop: true, mapop: true, tech: true, intercom: true, tier: 'onsite', delivery: true }, f: { az: 0.3, pol: 1.4, rad: 72, x: 0, y: 14, z: -10 } }
   ];
   var EVENTS = {
-    corp_full: { n: '기업 풀패키지 · 100명', d: '음향 · 조명 · 식사 · 디렉팅 (무대·LED는 더하기)', s: { people: 100, sound: 'large', light: true, food: 'serve', fstyle: true, fdrink: true, fdessert: true, fstaff: true, tset100: true, podium: true, pwall: true, recep: true, booth: true, tier: 'plan' } },
-    ye_small: { n: '작은 송년회', d: '30~50명 · DJ · 스피커', s: { mini: 1350000, vis: 'unicorn', people: 40, sound: 'small', dj: true, light: true, tset50: true, booth: true, delivery: true } },
-    ye_corp: { n: '기업 송년회', d: '100~200명 · 무대 · 원탁 서빙', s: { people: 200, sound: 'large', dj: true, stage: true, stageSize: 'm', truss: 'box', led: true, light: true, food: 'serve', fstyle: true, podium: true, pwall: true, tech: true, tier: 'onsite', delivery: true } },
-    ye_home: { n: 'DJ + 빔 집들이 송년', d: '20~30명 · 벽에 영상', s: { mini: 1950000, people: 30, sound: 'small', dj: true, projector: true, light: true, haze: true, delivery: true } },
+    corp_full: { n: '기업 풀패키지 · 100명', d: '음향 · 조명 · 식사 · 디렉팅 (무대·LED는 더하기)', s: { people: 100, sound: 'large', light: true, food: 'serve', fstyle: true, fdrink: true, fdessert: true, fstaff: true, tset100: true, podium: true, pwall: true, recep: true, booth: true, tier: 'plan', corp: true } },
+    ye_small: { n: '작은 송년회', d: '30~50명 · DJ · 스피커', s: { vis: 'unicorn', people: 40, sound: 'small', dj: true, light: true, tset50: true, booth: true, delivery: true } },
+    ye_corp: { n: '기업 송년회', d: '100~200명 · 무대 · 원탁 서빙', s: { people: 200, sound: 'large', dj: true, stage: true, stageSize: 'm', truss: 'box', led: true, light: true, food: 'serve', fstyle: true, podium: true, pwall: true, tech: true, tier: 'onsite', delivery: true, corp: true } },
+    ye_home: { n: 'DJ + 빔 집들이 송년', d: '20~30명 · 벽에 영상', s: { people: 30, sound: 'small', dj: true, projector: true, light: true, haze: true, delivery: true } },
     ye_roof: { n: '루프탑 망년회', d: '도시 야경 · 바 · 라운지', s: { space: 'rooftop', people: 80, sound: 'small', dj: true, light: true, lounge: true, bar: true, standt: true, gen: true, food: 'wine', delivery: true } },
     ye_award: { n: '연말 시상식 · 종무식', d: '시상대 · 레드카펫 · LED', s: { people: 150, sound: 'large', stage: true, stageSize: 'm', truss: 'box', led: true, light: true, award: true, carpet: true, tset100: true, podium: true, pwall: true, tech: true, tier: 'onsite', delivery: true } },
     wine: { n: '와인 스탠딩 파티', d: '핑거푸드 · 스탠딩 테이블', s: { people: 80, sound: 'small', dj: true, light: true, food: 'wine', fstyle: true, fdessert: true, fstaff: true, delivery: true } },
     dinner: { n: '디너 파티', d: '원탁 서빙 · 웰컴 드링크', s: { people: 60, sound: 'small', light: true, food: 'serve', fstyle: true, fdrink: true, tier: 'plan', delivery: true } },
-    party: { n: '하우스 파티', d: '30~50명', s: { mini: 1350000, vis: 'unicorn', people: 50, sound: 'small', dj: true, delivery: true } },
+    party: { n: '하우스 파티', d: '30~50명', s: { vis: 'unicorn', people: 50, sound: 'small', dj: true, delivery: true } },
     wedding: { n: '웨딩 애프터파티', d: '조명 · 헤이즈 · 포토부스', s: { vis: 'unicorn', people: 100, sound: 'small', dj: true, light: true, haze: true, booth: true, pwall: true, tier: 'plan', delivery: true } },
     popup: { n: '팝업·런칭', d: '현장 운영까지', s: { people: 120, sound: 'small', dj: true, light: true, booth: true, pwall: true, showcase: true, banner: true, tier: 'onsite', delivery: true } },
-    corp: { n: '송년회·기업', d: '무대 · LED', s: { people: 200, sound: 'large', dj: true, stage: true, stageSize: 'm', truss: 'box', led: true, light: true, tech: true, tier: 'onsite', delivery: true } },
+    corp: { n: '송년회·기업', d: '무대 · LED', s: { people: 200, sound: 'large', dj: true, stage: true, stageSize: 'm', truss: 'box', led: true, light: true, tech: true, tier: 'onsite', delivery: true, corp: true } },
     concert: { n: '소규모 공연장', d: '밴드 · 무대', s: { people: 150, sound: 'small', band: true, stage: true, stageSize: 'm', truss: 'gate', light: true, projector: true, tech: true, delivery: true } },
     rave: { n: '레이브', d: '헤이즈 · 매핑', s: { people: 300, sound: 'large', dj: true, truss: 'gate', light: true, haze: true, mapping: 'wall', laptop: true, mapop: true, tech: true, delivery: true } },
     opening: { n: '오픈식 · 개업식', d: '테이프 커팅 · 화환', s: { people: 80, sound: 'small', rows: true, ribbon: true, carpet: true, wreath: true, arch: true, recep: true, podium: true, banner: true, booth: true, tier: 'onsite', delivery: true, day: true } },
@@ -528,11 +537,8 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
     else if (m !== 'none') toast('+ 매핑 · ' + MAPS[m]);
     pack = ''; scale = 0; sync('mapping');
   }
-  function applyPreset(s, label) { removed = []; inOpen = ''; var k, dy = S.day; for (k in BLANK) S[k] = BLANK[k]; S.day = dy; for (k in s) S[k] = s[k]; if (!s.space) S.space = 'hall'; /* 12/7 호: 기업 판 기본 = 행사 음향·무대조명·디렉팅 */ autoBase(); tidyOverlap(); sync('preset'); }
-  function isMini() { return !!S.mini && S.people <= 50; }
-  function autoBase() { if (isMini()) { S.sound = 'small'; S.dj = true; S.delivery = true; S.light = false; S.tier = 'none'; } else { S.sound = 'large'; S.light = true; if (S.tier === 'none') S.tier = 'plan'; } }
-  function setPeople(n) { var a = isMini(); S.people = Math.max(20, Math.min(50000, n)); if (a !== isMini() && S.sound !== 'none') { autoBase(); tidyOverlap(); toast(a ? '51명부터 구성으로 맞췄어요' : '50명까지 구성으로 맞췄어요'); } }
-  function vatText(t) { return isMini() && t.sum === S.mini ? 'VAT 별도' : 'VAT 기준 확인 중'; }
+  function applyPreset(s, label) { removed = []; inOpen = ''; var k, dy = S.day; for (k in BLANK) S[k] = BLANK[k]; S.day = dy; for (k in s) S[k] = s[k]; if (!s.space) S.space = 'hall'; /* 12/7 호: 기업 판 기본 = 행사 음향·무대조명·디렉팅 */ S.corp = !!s.corp; autoBase(true); tidyOverlap(); sync('preset'); }
+  function vatText() { return band() === 3 ? 'VAT 기준 확인 중' : 'VAT 별도'; } /* 12/26 호: 150명까지 새 금액은 VAT 별도 */
   function setScale(i, quiet) {
     var sc = SCALES[i - 1]; scale = i; pack = ''; applyPreset(sc.s);
     $('ttl').textContent = sc.t; $('ttlSub').textContent = sc.sub;
@@ -542,6 +548,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 
   /* ---------- sync UI + scene ---------- */
   function sync(changed) {
+    rePrice();
     Array.prototype.forEach.call(document.querySelectorAll('[data-k]'), function (b) { var k = b.getAttribute('data-k'); b.setAttribute('aria-pressed', isOn(k));  });
     Array.prototype.forEach.call(document.querySelectorAll('[data-space]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-space') === S.space); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-map]'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-map') === S.mapping); });
@@ -558,7 +565,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
     $('fppTxt').innerHTML = S.food ? FMENU[S.food][fLvl(S.fpp) - 1] + '<span>' + S.people.toLocaleString('ko-KR') + '명 × ' + won(S.fpp) + ' = ' + won(S.fpp * S.people) + '</span>' : '먼저 위에서 식사 방식을 고르세요';
     var t = total();
     $('cta').textContent = t.keys.length >= 3 ? '디렉터에게 견적 요청' : '견적 요청';
-    $('vatNote').textContent = vatText(t);
+    $('vatNote').textContent = vatText();
     if (S.fest) { $('total').textContent = '규모에 따라 수억 원대 · 견적 문의'; } else if (t.sum && t.q) { $('total').innerHTML = won(t.sum) + '부터<i>+ ' + Q + ' ' + t.q + '묶음</i>'; } else { $('total').textContent = priceText(t); }
     $('sumLine').textContent = (S.venue ? VENUES[S.venue - 1].n : SPACES[S.space]) + ' · ' + S.people.toLocaleString('ko-KR') + '명 · ' + (t.keys.length ? t.keys.length + '가지' : '아직 고르기 전');
     if (!scale && !pack) { $('ttl').textContent = t.keys.length ? '내가 고른 조합' : '작은 조합부터 페스티벌까지'; $('ttlSub').textContent = t.keys.length ? (SPACES[S.space] + ' · ' + S.people.toLocaleString('ko-KR') + '명 · ' + (S.mapping !== 'none' ? '매핑 ' + MAPS[S.mapping] : t.keys.length + '가지')) : '아래에서 고르면 3D로 쌓여요'; }
@@ -618,7 +625,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
   }
   function renderBill(t) {
     var rows = rowsFor(t), h = rows.length ? rows.map(function (r) { return '<li><span>' + r[0] + '</span><b>' + r[1] + '</b></li>'; }).join('') : '<li><span>아직 고른 것이 없어요</span><b>0원</b></li>';
-    $('bill').innerHTML = h + '<li class="tot"><span>예상 시작가 · ' + vatText(t) + '</span><b>' + priceText(t) + '</b></li>';
+    $('bill').innerHTML = h + '<li class="tot"><span>예상 시작가 · ' + vatText() + '</span><b>' + priceText(t) + '</b></li>';
     $('qOut').value = quoteText(t);
   }
   function quoteText(t) {
@@ -626,7 +633,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
     return ['[낙원동산 견적 요청 · 3D 세팅룸]', '규모: ' + (scale ? '0' + scale + ' ' + SCALES[scale - 1].n : (pack ? EVENTS[pack].n : '직접 구성')),
       '공간: ' + SPACES[S.space] + (S.venue ? ' · 희망 베뉴 ' + VENUES[S.venue - 1].n : ''), '인원: ' + S.people.toLocaleString('ko-KR') + '명', '날짜: ' + v('qDate'), '장소: ' + v('qPlace'), '',
       '담은 것:', rowsFor(t).map(function (r) { return '- ' + r[0] + ' (' + r[1] + ')'; }).join('\n') || '- 아직 없어요 (추천 부탁드려요)', '',
-      '예상 시작가: ' + priceText(t) + ' · ' + vatText(t)].concat(S.food ? ['식사: ' + FNAME[S.food] + ' · 1인 ' + won(S.fpp) + ' (' + FMENU[S.food][fLvl(S.fpp) - 1] + ', 메뉴는 상담 때 확정) · 주류는 장소 조건 확인 후 안내'] : []).join('\n');
+      '예상 시작가: ' + priceText(t) + ' · ' + vatText()].concat(S.food ? ['식사: ' + FNAME[S.food] + ' · 1인 ' + won(S.fpp) + ' (' + FMENU[S.food][fLvl(S.fpp) - 1] + ', 메뉴는 상담 때 확정) · 주류는 장소 조건 확인 후 안내'] : []).join('\n');
   }
 
   /* ---------- events ---------- */
