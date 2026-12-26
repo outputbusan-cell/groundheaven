@@ -52,6 +52,10 @@ h1 em{font-style:normal;color:var(--a)}
 .evg b{font-size:16px;font-weight:900;letter-spacing:-.03em;line-height:1.25}
 .evg em{margin-top:2px;font-style:normal;font-size:12px;color:var(--mute);line-height:1.35}
 .evg a:active em{color:rgba(247,247,244,.7)}
+.evg a i,.evs i{display:block;margin-top:5px;font-style:normal;font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+.evs{display:flex;align-items:center;justify-content:space-between;min-height:60px;margin-top:8px;padding:10px 14px;border:1.5px solid var(--k);border-radius:12px;text-decoration:none;color:var(--k);background:#fff}.evs b{font-size:16px;font-weight:900;letter-spacing:-.03em}.evs i{margin-top:2px}.evs:active{background:var(--k);color:var(--p)}
+.evn{margin:10px 0 0;font-size:13px;color:var(--mute);line-height:1.5}
+@media(max-width:360px){.evg a i{font-size:11.5px;letter-spacing:-.04em}}
 @media(min-width:820px){.evg{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pk{background:var(--p)}
 .pkimg{position:relative;display:block;margin-top:20px;border-radius:14px;overflow:hidden;background:#060607;aspect-ratio:1200/468;text-decoration:none}
@@ -196,8 +200,8 @@ h1 span{display:block}
 <p class="sub">누르면 그 행사가 3D로 열려요. 고르는 대로 금액이 바뀝니다.</p>
 <a class="evmain" href="#pk"><small>기업 송년회 · 종무식 · 창립 기념</small><b>기업 풀패키지<span aria-hidden="true">↓</span></b><em>식사까지 한 번에, 금액 먼저 보기</em></a>
 <div class="evg">
-<a href="room.html?pre=ye_home"><b>집들이</b><em>DJ · 빔 · 파티</em></a>
-<a href="room.html?pre=party"><b>하우스 파티</b><em>조명 · 음악 · 음식</em></a>
+<a href="room.html?pre=ye_home"><b>집들이</b><em>DJ · 빔 · 파티</em><i>30명 · 1,950,000원부터</i></a>
+<a href="room.html?pre=party"><b>하우스 파티</b><em>스피커 · DJ 장비 · 설치</em><i>50명 · 1,350,000원부터</i></a>
 <a href="room.html?pre=wedding"><b>웨딩 애프터파티</b><em>무대 · 포토부스</em></a>
 <a href="room.html?pre=rave"><b>레이브</b><em>레이저 · 대형 음향</em></a>
 <a href="room.html?pre=dol"><b>돌잔치</b><em>포토존 · 돌상</em></a>
@@ -209,6 +213,8 @@ h1 span{display:block}
 <a href="room.html?pre=concert"><b>공연</b><em>무대 · 조명</em></a>
 <a href="room.html?pre=mapping"><b>매핑 쇼</b><em>건물 외벽에 영상</em></a>
 </div>
+<a class="evs" href="room.html?pre=ye_small"><span><b>작은 송년회</b><i>40명 · 1,350,000원부터</i></span><span aria-hidden="true">→</span></a>
+<p class="evn">집들이 · 하우스 파티 · 작은 송년회 금액은 1일 시작가, VAT&nbsp;별도예요.</p>
 </div></section>
 
 <section class="sec pk" id="pk" aria-labelledby="s-pk"><div class="wrap">
