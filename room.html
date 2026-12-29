@@ -235,7 +235,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 
 <section class="sec" id="g-space"><h2>어디서, 몇 명<i>SPACE</i></h2><div class="grid" id="spaces"></div>
 <div class="ppl"><button type="button" data-d="-1" aria-label="인원 줄이기">−</button><output id="pplOut">120<small>명</small></output><button type="button" data-d="1" aria-label="인원 늘리기">+</button></div>
-<details class="ven"><summary>부산 실제 공간 145곳에서 고르기 <span>↓</span></summary><div class="vfil" id="vfil" role="group" aria-label="공간 종류"></div><div class="grid two" id="venues"></div><p class="note">공개된 대관 정보 기준(11/30 조사)이에요. 제휴 베뉴가 아니고, 대관 조건은 저희가 대신 알아봐 드려요.</p></details>
+<details class="ven"><summary>부산 실제 공간 143곳에서 고르기 <span>↓</span></summary><div class="vfil" id="vfil" role="group" aria-label="공간 종류"></div><div class="grid two" id="venues"></div><p class="note">공개된 대관 정보 기준(11/30 조사)이에요. 제휴 베뉴가 아니고, 대관 조건은 저희가 대신 알아봐 드려요.</p></details>
 </section>
 
 <section class="sec" id="g-sound"><h2>소리와 무대<i>SOUND · STAGE</i></h2><div class="grid" id="gSound"></div><p class="sub">금액이 안 적힌 건 견적 문의예요</p></section>
@@ -396,10 +396,8 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
     { n: '부산시민공원 잔디광장', a: '부산진구', f: '조건 확인 중', sp: 'plaza', p: 500 },
     { n: '패닉룸', a: '서면 · 테크노 클럽', f: '대관 확인 중', sp: 'hall', p: 150 },
     { n: '유리겔라', a: '전포 · 지하 레이브', f: '조건 확인 중', sp: 'hall', p: 80 },
-    { n: '아웃풋', a: '서면 · 하우스 · 테크노', f: '대관 확인 중', sp: 'hall', p: 200 },
     { n: 'MELT BUSAN', a: '센텀 · 몰입형 음향', f: '대관 확인 중', sp: 'hall', p: 200 },
     { n: '민락수변공원', a: '바다 앞 광장 · 1만 평', f: '구청 사용 허가 필요', sp: 'beach', p: 1000 },
-    { n: '일산수지', a: '사상 · 공장 예술공간', f: '조건 확인 중', sp: 'hall', p: 300 },
     { n: '더베이101', a: '동백섬 · 루프101', f: '대관료 협의', sp: 'rooftop', p: 300 },
     { n: '스페이스 원지', a: '영도 · 300평 항구 뷰', f: '조건 확인 중', sp: 'hall', p: 200 }
   ];
@@ -486,7 +484,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
   $('events').innerHTML = Object.keys(EVENTS).map(function (k) { return chip('data-ev="' + k + '"', EVENTS[k].n, EVENTS[k].d); }).join('');
   $('spaces').innerHTML = Object.keys(SPACES).map(function (k) { return chip('data-space="' + k + '"', SPACES[k], SPNOTE[k]); }).join('');
   function drawVenues() {
-    $('vfil').innerHTML = Object.keys(VF).map(function (k) { var c = k === 'rec' ? 17 : VENUES.filter(function (v) { return v.t === k; }).length; return '<button type="button" data-vf="' + k + '" aria-pressed="' + (vf === k) + '">' + VF[k] + ' ' + c + '</button>'; }).join('');
+    $('vfil').innerHTML = Object.keys(VF).map(function (k) { var c = k === 'rec' ? 15 : VENUES.filter(function (v) { return v.t === k; }).length; return '<button type="button" data-vf="' + k + '" aria-pressed="' + (vf === k) + '">' + VF[k] + ' ' + c + '</button>'; }).join('');
     $('venues').innerHTML = VENUES.map(function (v, i) { if (vf === 'rec' ? v.t : v.t !== vf) return ''; return chip('data-venue="' + (i + 1) + '" aria-pressed="' + (S.venue === i + 1) + '"', v.n, v.t ? v.a : v.a + ' · ' + v.f); }).join('');
   }
   drawVenues();
