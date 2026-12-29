@@ -244,7 +244,9 @@ h1 span{display:block}
 </ul>
 <p class="pnote">시작가 · VAT 기준 확인 중 · 메뉴는 상담 때 확정 · 대관료 별도</p>
 <a class="who" href="director/"><img src="assets/director-minho.jpg" alt="디제이 부스에 선 크리에이티브 디렉터 김민호" loading="lazy"><div><small>이 구성을 맡을 사람 · 진행 (주)어썸패밀리</small><b>크리에이티브 디렉터 <span class="dname">김민호</span></b><p>2011년부터 행사 기획·운영 · 부산국제영화제 VIP 행사 · 콘크리트 정글 · 부산시립미술관 뮤지엄 나잇</p><u>지난 작업 보기 ↗</u></div></a>
-<div class="row" id="ctRow"><a class="btn k" style="flex:1 1 100%" href="https://ig.me/m/groundheaven.busan" target="_blank" rel="noopener">이 구성으로 인스타 DM 문의</a></div>
+<div class="row" id="ctRow"><a class="btn k" id="dmGo" style="flex:1 1 100%" href="https://ig.me/m/groundheaven.busan" target="_blank" rel="noopener">이 구성으로 인스타 DM 문의</a></div>
+<p class="pnote" id="dmTip" role="status">누르면 고른 구성이 복사돼요. DM에 붙여 넣기만 하면 돼요.</p>
+<textarea id="dmTx" readonly hidden aria-label="DM에 보낼 글" style="width:100%;height:210px;margin-top:8px;padding:12px;border:1px solid rgba(11,11,11,.2);border-radius:8px;background:#fff;color:#0B0B0B;font-size:14px;line-height:1.6;font-family:inherit"></textarea>
 </div></section>
 
 <section class="sec" aria-labelledby="s-scale" style="background:#FFFFFF"><div class="wrap">
@@ -310,6 +312,16 @@ h1 span{display:block}
   $('fpIn').addEventListener('input', function () { P = +this.value; upd(); });
   var CT = { kakao: '' /* 채널 공개 켜면 'https://pf.kakao.com/_xnxhxbeX/chat' */, mail: 'outputbusan@gmail.com', tel: '010-9328-0295' };
   $('ctRow').insertAdjacentHTML('beforeend', (CT.kakao ? '<a class="ct kk" href="' + CT.kakao + '" target="_blank" rel="noopener">카카오톡 채널</a>' : '') + (CT.mail ? '<a class="ct" href="mailto:' + CT.mail + '">메일</a>' : '') + (CT.tel ? '<a class="ct" href="tel:' + CT.tel.replace(/[^0-9+]/g, '') + '">전화</a>' : ''));
+  /* 고른 구성을 복사하고 DM 열기 (3D 화면의 요청문과 같은 모양) */
+  function dmText() {
+    return ['[낙원동산 견적 요청 · 기업 행사]', '인원: ' + N + '명', '날짜: 미정', '장소: 미정', '', '고른 것:', '- 음향 · 조명 (2,900,000원)', '- 현장 진행 (1,500,000원)',
+      '- 식사 · ' + (F === 'serve' ? '코스 요리식' : '뷔페식') + ' · 1인 ' + won(P) + ' × ' + N + '명 (' + won(N * P) + ')', '- 손님 맞이 (견적 문의)', '', '예상 시작가: ' + won(BASE + N * P) + '부터 · VAT 기준 확인 중'].join('\n');
+  }
+  $('dmGo').addEventListener('click', function () {
+    var t = dmText(), x = $('dmTx'), tip = $('dmTip'); x.value = t; x.hidden = false;
+    var ok = function () { tip.textContent = '복사했어요. DM에 붙여 넣고 날짜와 장소만 고쳐 주세요.'; }, no = function () { x.focus({ preventScroll: true }); x.select(); var c = false; try { c = document.execCommand('copy'); } catch (e) { } if (c) ok(); else tip.textContent = '아래 글을 길게 눌러 복사한 뒤 DM에 붙여 넣어 주세요.'; };
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, no); else no(); } catch (e) { no(); }
+  });
   upd();
 })();
 (function () {

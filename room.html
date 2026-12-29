@@ -194,6 +194,9 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 .more{margin:0 0 14px;padding-top:14px;border-top:2px solid var(--k);font-size:17px;font-weight:900;letter-spacing:-.03em}
 .more small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
 @media(min-width:900px){.panel>#g-in{grid-column:1/-1;max-width:760px}.panel>.more{grid-column:1/-1}}
+/* 휴대폰: 견적 칸을 볼 때는 3D가 위로 비켜서 내역이 넓게 보임. 자리는 그대로라 화면이 튀지 않음 */
+@media(max-width:899px){.view{transition:height .7s cubic-bezier(.65,0,.35,1),top .35s ease}.jump{top:calc(var(--head) + max(46svh,300px));transition:top .35s ease}
+body.qv .view{top:-100svh}body.qv .jump{top:var(--head)}#quote{scroll-margin-top:calc(var(--head) + 68px)}body.qv #nkBeta{display:none!important}}
 </style>
 </head>
 <body>
@@ -415,7 +418,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
     { id: 5, n: '페스티벌', t: '세계 최대급 페스티벌', sub: '메인 + 사이드 무대 · 레이저 · 불꽃 · 드론쇼 · 50,000명', s: { space: 'field', people: 50000, laser: true, mega: true, sound: 'large', dj: true, band: true, light: true, haze: true, rig: true, fest: true, ftent: true, shade: true, wc: true, gen: true, mapping: 'mountain', mapAll: true, laptop: true, mapop: true, tech: true, intercom: true, tier: 'onsite', delivery: true }, f: { az: 0.3, pol: 1.4, rad: 72, x: 0, y: 14, z: -10 } }
   ];
   var EVENTS = {
-    corp_full: { n: '기업 풀패키지 · 100명', d: '음향 · 조명 · 식사 · 디렉팅 (무대·LED는 더하기)', s: { people: 100, sound: 'large', light: true, food: 'serve', fstyle: true, fdrink: true, fdessert: true, fstaff: true, tset100: true, podium: true, pwall: true, recep: true, booth: true, tier: 'plan', corp: true } },
+    corp_full: { n: '기업 풀패키지 · 100명', d: '음향 · 조명 · 식사 · 디렉팅 (무대·LED는 더하기)', s: { people: 100, sound: 'large', light: true, food: 'sitbuf', fstyle: true, fdrink: true, fdessert: true, fstaff: true, tset100: true, podium: true, pwall: true, recep: true, booth: true, tier: 'plan', corp: true } },
     ye_small: { n: '작은 송년회', d: '30~50명 · DJ · 스피커', s: { vis: 'unicorn', people: 40, sound: 'small', dj: true, light: true, tset50: true, booth: true, delivery: true } },
     ye_corp: { n: '기업 송년회', d: '100~200명 · 무대 · 원탁 서빙', s: { people: 200, sound: 'large', dj: true, stage: true, stageSize: 'm', truss: 'box', led: true, light: true, food: 'serve', fstyle: true, podium: true, pwall: true, tech: true, tier: 'onsite', delivery: true, corp: true } },
     ye_home: { n: 'DJ + 빔 집들이 송년', d: '20~30명 · 벽에 영상', s: { people: 30, sound: 'small', dj: true, projector: true, light: true, haze: true, delivery: true } },
@@ -666,6 +669,10 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
   var jumpLinks = $('jump').querySelectorAll('a');
   if ('IntersectionObserver' in window) { var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) Array.prototype.forEach.call(jumpLinks, function (a) { a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id); }); }); }, { rootMargin: '-55% 0px -40% 0px' }); Array.prototype.forEach.call(document.querySelectorAll('.sec'), function (s) { io.observe(s); }); }
 
+  /* 견적 칸이 화면에 들어오면 3D를 비켜 줌 (휴대폰 폭에서만 모양이 바뀜) */
+  function quoteView() { document.body.classList.toggle('qv', $('quote').getBoundingClientRect().top < window.innerHeight * 0.7); }
+  window.addEventListener('scroll', quoteView, { passive: true }); window.addEventListener('resize', quoteView); quoteView();
+
   /* ---------- 처음부터 끝까지 쌓아 보기 ---------- */
   var playT = 0, playing = false;
   function stopPlay() { if (playing) { clearTimeout(playT); playing = false; $('play').textContent = '처음부터 끝까지 쌓아 보기'; } }
@@ -716,7 +723,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 
   try { if (!window.THREE || !window.makeRoomScene) throw new Error('no three'); scene3d = window.makeRoomScene($('view'), $('c'), S, { onPick: openPick }); window.__q = scene3d; }
   catch (err) { if (window.console) console.error('3D', err && err.stack || err); $('c').style.display = 'none'; $('fallback').style.display = 'flex'; $('view').classList.add('no3d'); }
-  $('fpp').addEventListener('input', function () { S.fpp = +this.value; if (!S.food) { S.food = 'serve'; toast('코스 요리식으로 골라 둘게요'); } sync('food'); });
+  $('fpp').addEventListener('input', function () { S.fpp = +this.value; if (!S.food) { S.food = 'sitbuf'; toast('뷔페식으로 골라 둘게요'); } sync('food'); });
   $('fpp').addEventListener('change', function () { toast('1인 ' + won(S.fpp) + ' · ' + FMENU[S.food][fLvl(S.fpp) - 1]); if (scene3d && scene3d.focusItem) scene3d.focusItem('food'); });
   var qs = location.search, mm;
   if ((mm = /[?&]scale=([1-5])/.exec(qs))) setScale(+mm[1], true);
