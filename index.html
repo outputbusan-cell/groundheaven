@@ -13,7 +13,8 @@
 /* QR·링크로 ?pre= ?scale= 이 붙어 오면 바로 3D 세팅룸으로 */
 (function () { var h = location.hash; if (/^#pre-[a-z_]+$/.test(h)) location.replace('room.html' + h); })();
 </script>
-<link rel="preload" as="image" href="assets/buildup_hq.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/main_v.jpg" media="(max-width:600px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/main_w.jpg" media="(min-width:601px)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&amp;display=swap">
@@ -29,7 +30,7 @@ a{color:inherit}
 .hero{position:relative;background:#060607;color:var(--p);overflow:hidden;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px;max-width:1120px;margin:0 auto}
 .hgrid{max-width:1120px;margin:0 auto;padding:0 20px}
-.vbox{position:relative;margin:0 auto;height:calc(100svh - 56px - 196px - env(safe-area-inset-bottom));min-height:300px;max-height:760px;aspect-ratio:9/16;max-width:100%;border-radius:16px;overflow:hidden;background:#111}
+.vbox{position:relative;margin:0 auto;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#111}
 .vbox video,.vbox .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .logo{display:inline-flex;align-items:center;gap:8px;text-decoration:none;min-height:44px;font-weight:700;font-size:19px;letter-spacing:-.035em}
 .tag{font-size:13px;font-weight:700;color:var(--a)}
@@ -147,10 +148,11 @@ h1 em{font-style:normal;color:var(--a)}
 
 @media(min-width:820px){
   .scale{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .hgrid{display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;padding-bottom:40px}
-  .hin{padding-top:0;order:-1}
-  .vbox{height:min(80vh,760px)}
-  .hero .lead{display:block}
+  .hgrid{padding-bottom:18px}
+  .vbox{width:min(100%,calc((100svh - 56px - 212px) * 16 / 9));min-width:560px}
+  .hin{display:grid;grid-template-columns:1fr minmax(300px,400px);gap:0 40px;align-items:center;padding-top:22px}
+  h1{font-size:clamp(32px,3.6vw,44px)}
+  .hin .go{margin-top:0}.hin .cap{grid-column:1/-1}
   .jobs{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -161,6 +163,7 @@ h1 em{font-style:normal;color:var(--a)}
 
 /* 12/14 작업본: 제목 줄 등장 · 누름 · 작은 글자 12px */
 h1 span{display:block}
+@media(min-width:820px){h1 span:nth-child(-n+2){display:inline-block;margin-right:.25em}}
 @media (prefers-reduced-motion:no-preference){
   h1 span{animation:nkup .7s cubic-bezier(.2,.7,.2,1) both}
   h1 span:nth-child(2){animation-delay:.08s}h1 span:nth-child(3){animation-delay:.16s}
@@ -172,6 +175,8 @@ h1 span{display:block}
 .tag{font-size:12px;font-family:var(--mono);letter-spacing:.04em}
 .sec .sub{font-size:15px}
 .evmain small{font-size:13px}
+/* 휴대폰은 세로판 4:5, 단추까지 한 화면에 */
+@media(max-width:600px){.vbox{aspect-ratio:4/5;width:min(100%,calc((100svh - 56px - 230px) * 4 / 5));min-width:240px}}
 @media(max-width:374px){.top{padding:0 16px}.hgrid,.wrap{padding:0 16px}.evg b{font-size:15px}}
 </style>
 </head>
@@ -181,15 +186,15 @@ h1 span{display:block}
 <div class="top"><a class="logo" href="index.html"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="11" cy="15" r="11" fill="#F7F7F4"/><circle cx="17" cy="10" r="8" fill="#C8F52B"/></svg>낙원동산</a><span class="tag">3D로 먼저 세워 보기</span></div>
 <div class="hgrid">
 <div class="vbox">
-<img class="poster" src="assets/buildup_hq.jpg" alt="" fetchpriority="high" decoding="async">
-<video id="hv" autoplay muted loop playsinline preload="metadata" poster="assets/buildup_hq.jpg" aria-label="3D 세팅룸 실제 화면: 옵션을 하나씩 더하면 1명에서 10,000명 무대까지 커지는 영상"><source src="assets/buildup_m.mp4" type="video/mp4" media="(max-width:600px)"><source src="assets/buildup_hq.mp4" type="video/mp4"></video>
+<picture><source srcset="assets/main_v.jpg" media="(max-width:600px)"><img class="poster" src="assets/main_w.jpg" alt="" fetchpriority="high" decoding="async"></picture>
+<video id="hv" autoplay muted loop playsinline preload="metadata" aria-label="스피커 하나와 한 사람에서 시작해 저녁 식사, 오픈식, 파티, 마켓을 지나 10,000명 페스티벌까지 커지는 영상"><source src="assets/main_v.mp4" type="video/mp4" media="(max-width:600px)"><source src="assets/main_w.mp4" type="video/mp4"></video>
 <div class="vbtns"><button type="button" class="vplay" id="vplay"><span aria-hidden="true">▶</span>영상 재생</button><button type="button" class="vsnd" id="vsnd" aria-pressed="false">소리 켜기</button></div>
 </div>
 <div class="hin">
 <h1><span>집들이부터</span><span>페스티벌까지,</span><span><em>무엇이든 설레게.</em></span></h1>
 <p class="lead">3D로 먼저 세워 보고, 금액까지 보고 맡겨요.</p>
 <a class="go" href="room.html?pre=corp_full">3D로 바로 해 보기 <span aria-hidden="true">→</span></a>
-<p class="cap">영상은 낙원동산 3D 세팅룸 실제 화면 · 진행 (주)어썸패밀리</p>
+<p class="cap">3D 예시 화면 · 실사 장면은 AI로 만든 예시 · 진행 (주)어썸패밀리</p>
 </div>
 </div>
 </header>
